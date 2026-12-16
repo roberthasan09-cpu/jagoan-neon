@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-dark: #070b14;
-      --bg-panel: rgba(13, 20, 36, 0.9);
+      --bg-panel: rgba(13, 20, 36, 0.92);
       --cyan: #00f0ff;
       --magenta: #ff2a85;
       --gold: #ffd13b;
@@ -151,12 +151,15 @@
     .canvas-wrap {
       position: relative;
       flex: 1;
-      min-height: 260px;
+      min-height: 220px;
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid var(--border);
       box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(0, 240, 255, 0.12);
       background: #060a13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     canvas {
@@ -168,50 +171,54 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(6, 10, 20, 0.84);
-      backdrop-filter: blur(5px);
+      background: rgba(6, 10, 20, 0.86);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 10;
+      padding: 12px;
+      z-index: 20;
+      overflow-y: auto;
     }
 
     .overlay.hidden {
-      display: none;
+      display: none !important;
     }
 
     .card {
-      max-width: 470px;
+      max-width: 460px;
       width: 100%;
-      background: linear-gradient(160deg, rgba(16, 26, 48, 0.96), rgba(9, 15, 29, 0.98));
-      border: 1px solid rgba(0, 240, 255, 0.4);
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(16, 26, 48, 0.97), rgba(9, 15, 29, 0.99));
+      border: 1px solid rgba(0, 240, 255, 0.45);
       border-radius: 16px;
-      padding: 20px 22px;
+      padding: 16px 18px;
       text-align: center;
       box-shadow: 0 0 35px rgba(0, 240, 255, 0.16);
     }
 
     .card h1, .card h2 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
+      font-size: 19px;
       letter-spacing: 0.6px;
       color: var(--cyan);
       text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
     }
 
     .card p {
-      margin: 6px 0 14px;
-      font-size: 13.5px;
-      line-height: 1.55;
+      margin: 4px 0 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: var(--muted);
     }
 
     .card ul {
       text-align: left;
-      margin: 10px 0 16px;
-      padding-left: 18px;
-      font-size: 13px;
-      line-height: 1.6;
+      margin: 6px 0 12px;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.45;
       color: var(--text);
     }
 
@@ -224,13 +231,14 @@
       color: #041018;
       border: none;
       border-radius: 10px;
-      padding: 11px 20px;
-      font-size: 14px;
+      padding: 10px 18px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
       transition: transform 0.12s ease, filter 0.15s ease;
       margin: 4px;
+      touch-action: manipulation;
     }
 
     .btn-primary:hover {
@@ -246,11 +254,12 @@
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 13.5px;
+      padding: 10px 15px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       margin: 4px;
+      touch-action: manipulation;
     }
 
     .btn-secondary:hover {
@@ -273,11 +282,11 @@
     }
 
     .touch-btn {
-      width: 62px;
+      width: 64px;
       height: 52px;
       border-radius: 14px;
-      background: rgba(15, 25, 46, 0.92);
-      border: 1.5px solid rgba(0, 240, 255, 0.4);
+      background: rgba(15, 25, 46, 0.94);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
       color: var(--cyan);
       font-size: 20px;
       font-weight: 800;
@@ -286,15 +295,16 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      touch-action: none;
     }
 
     .touch-btn.jump {
-      width: 96px;
-      background: rgba(255, 42, 133, 0.18);
-      border-color: rgba(255, 42, 133, 0.65);
+      width: 104px;
+      background: rgba(255, 42, 133, 0.22);
+      border-color: rgba(255, 42, 133, 0.7);
       color: #ff85b8;
-      font-size: 14px;
-      letter-spacing: 0.5px;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
     }
 
     .touch-btn.active {
@@ -311,8 +321,15 @@
         gap: 6px;
       }
       .badge {
-        font-size: 11.5px;
+        font-size: 11px;
         padding: 3px 7px;
+      }
+      .mission-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 5px 10px;
+        font-size: 11.5px;
       }
     }
   </style>
@@ -339,24 +356,24 @@
 
     <div class="mission-strip">
       <div id="missionText"><strong>MISI:</strong> Ambil semua kunci emas lalu masuk ke Portal Keluar.</div>
-      <div style="color: var(--muted); font-size: 11.5px; white-space: nowrap;">A/D atau ◀/▶ • Spasi/W/▲ (2x Jump)</div>
+      <div style="color: var(--muted); font-size: 11px;">A/D atau ◀/▶ • Spasi/W/▲ (2x Jump)</div>
     </div>
 
     <div class="canvas-wrap">
       <canvas id="gameCanvas" width="900" height="520"></canvas>
 
       <!-- Start Overlay -->
-      <div class="overlay" id="startOverlay">
+      <div class="overlay hidden" id="startOverlay">
         <div class="card">
           <h1>CYBER RUNNER: KEY QUEST</h1>
-          <p>Petualangan 100 stage penuh sakelar energi, jembatan cahaya, checkpoint aman, kunci data, dan portal keluar.</p>
+          <p>100 stage aksi platformer cyberpunk dengan sakelar, jembatan energi, checkpoint, kunci data, dan portal keluar.</p>
           <ul>
-            <li><strong>Kunci Emas:</strong> Kumpulkan seluruh kunci di stage untuk membuka Portal Keluar.</li>
-            <li><strong>Sakelar &amp; Jembatan:</strong> Injak tombol sakelar untuk memunculkan jembatan atau membuka jalur.</li>
-            <li><strong>Checkpoint (CP):</strong> Sentuh tiang CP agar kalau gagal kamu langsung lanjut dari titik CP di stage yang sama.</li>
-            <li><strong>Drone Patroli:</strong> Hindari atau injak bagian atas drone untuk menghancurkannya.</li>
+            <li><strong>Kunci Emas:</strong> Kumpulkan seluruh kunci untuk membuka Portal Keluar.</li>
+            <li><strong>Sakelar &amp; Jembatan:</strong> Injak sakelar untuk memunculkan jembatan energi.</li>
+            <li><strong>Checkpoint (CP):</strong> Aktifkan tiang CP agar bisa respawn di tengah stage.</li>
+            <li><strong>Drone Patroli:</strong> Hindari atau injak bagian atas drone untuk mengalahkannya.</li>
           </ul>
-          <button class="btn-primary" id="btnStart" type="button">MULAI PETUALANGAN</button>
+          <button class="btn-primary" id="btnStart" type="button">MULAI MAIN SEKARANG</button>
         </div>
       </div>
 
@@ -365,7 +382,7 @@
         <div class="card">
           <h2 id="modalStageTitle">STAGE 1</h2>
           <p id="modalStageDesc">Deskripsi misi stage.</p>
-          <button class="btn-primary" id="btnCloseMission" type="button">PAHAM • MAIN SEKARANG</button>
+          <button class="btn-primary" id="btnCloseMission" type="button">GAS MAIN</button>
         </div>
       </div>
 
@@ -374,7 +391,7 @@
         <div class="card">
           <h2 style="color: var(--red); text-shadow: 0 0 14px rgba(255,59,92,0.5);">SINYAL TERPUTUS</h2>
           <p id="gameOverInfo">Kamu bisa melanjutkan langsung dari checkpoint terakhir di stage ini.</p>
-          <button class="btn-primary" id="btnContinueCp" type="button">LANJUT DARI CHECKPOINT / STAGE</button>
+          <button class="btn-primary" id="btnContinueCp" type="button">LANJUT DARI CHECKPOINT</button>
           <button class="btn-secondary" id="btnRetryFromStageStart" type="button">ULANG AWAL STAGE</button>
         </div>
       </div>
@@ -384,7 +401,7 @@
         <div class="card">
           <h2 style="color: var(--green); text-shadow: 0 0 14px rgba(0,255,157,0.45);">STAGE SELESAI!</h2>
           <p id="stageClearInfo">Akses data terkunci dan portal berikutnya terbuka.</p>
-          <button class="btn-primary" id="btnNextStage" type="button">LANJUT KE STAGE BERIKUTNYA</button>
+          <button class="btn-primary" id="btnNextStage" type="button">STAGE BERIKUTNYA</button>
         </div>
       </div>
 
@@ -448,11 +465,13 @@
         if (!soundEnabled) return;
         try {
           if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
           }
-          if (audioCtx.state === "suspended") {
+          if (audioCtx && audioCtx.state === "suspended") {
             audioCtx.resume();
           }
+          if (!audioCtx) return;
           const now = audioCtx.currentTime + delay;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -716,7 +735,6 @@
           { x: 665, y: 468, w: 235, h: 52 }
         ];
 
-        // Generate 4 intermediate stepping platforms ensuring reachable vertical & horizontal steps
         const stepSpecs = [
           { xMin: 180, xMax: 275, yMin: 375, yMax: 425, w: 125 },
           { xMin: 345, xMax: 455, yMin: 300, yMax: 360, w: 145 },
@@ -725,10 +743,9 @@
         ];
 
         let prevY = 468;
-        stepSpecs.forEach((spec, idx) => {
+        stepSpecs.forEach((spec) => {
           const px = Math.round(spec.xMin + rng() * (spec.xMax - spec.xMin));
           let py = Math.round(spec.yMin + rng() * (spec.yMax - spec.yMin));
-          // Keep vertical climb within comfortable double-jump range (~115px max per step)
           if (prevY - py > 115) {
             py = prevY - 110;
           }
@@ -853,7 +870,7 @@
 
       // Game state
       const state = {
-        mode: "menu", // menu | mission | playing | gameover | stageclear | victory
+        mode: "playing",
         stageNum: 1,
         hp: 3,
         maxHp: 3,
@@ -902,7 +919,28 @@
         }
       }
 
-      function loadStage(stageNum, showMissionModal = true) {
+      function hideAllOverlays() {
+        startOverlay.classList.add("hidden");
+        missionOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        stageClearOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
+      }
+
+      function resetPlayerTo(x, y) {
+        state.player.x = x;
+        state.player.y = y;
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.player.onGround = false;
+        state.player.jumpsLeft = 2;
+        state.player.invuln = 0.7;
+        state.player.squashX = 1;
+        state.player.squashY = 1;
+        state.player.trail = [];
+      }
+
+      function loadStage(stageNum, showMissionModal = false) {
         state.stageNum = Math.max(1, Math.min(TOTAL_STAGES, stageNum));
         const bp = getStageBlueprint(state.stageNum);
         bp.movingPlatforms = bp.movingPlatforms || [];
@@ -934,36 +972,14 @@
         }
       }
 
-      function resetPlayerTo(x, y) {
-        state.player.x = x;
-        state.player.y = y;
-        state.player.vx = 0;
-        state.player.vy = 0;
-        state.player.onGround = false;
-        state.player.jumpsLeft = 2;
-        state.player.invuln = 0.7;
-        state.player.squashX = 1;
-        state.player.squashY = 1;
-        state.player.trail = [];
-      }
-
       function respawnFromCheckpoint() {
         const st = state.currentStage;
         state.hp = state.maxHp;
-        // Restore alive drones if needed
         st.drones.forEach(d => { d.alive = true; });
         resetPlayerTo(state.checkpointPos.x, state.checkpointPos.y - 8);
         updateHUD();
         hideAllOverlays();
         state.mode = "playing";
-      }
-
-      function hideAllOverlays() {
-        startOverlay.classList.add("hidden");
-        missionOverlay.classList.add("hidden");
-        gameOverOverlay.classList.add("hidden");
-        stageClearOverlay.classList.add("hidden");
-        victoryOverlay.classList.add("hidden");
       }
 
       function updateHUD() {
@@ -1033,11 +1049,9 @@
         state.time += dt;
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
 
-        // Relax squash & stretch smoothly
         p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
         p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
 
-        // Horizontal movement
         let moveDir = 0;
         if (input.left) moveDir -= 1;
         if (input.right) moveDir += 1;
@@ -1045,7 +1059,6 @@
         p.vx = moveDir * MOVE_SPEED;
         if (moveDir !== 0) p.facing = moveDir;
 
-        // Update moving platforms
         for (const mp of st.movingPlatforms) {
           const prevX = mp.x;
           const prevY = mp.y;
@@ -1062,7 +1075,6 @@
           mp.dy = mp.y - prevY;
         }
 
-        // Move X & collide with solid platforms
         p.x += p.vx * dt;
         if (p.x < 0) p.x = 0;
         if (p.x + p.w > VIEW_W) p.x = VIEW_W - p.w;
@@ -1080,7 +1092,6 @@
           }
         }
 
-        // Apply gravity & move Y
         const wasOnGround = p.onGround;
         p.vy += GRAVITY * dt;
         p.y += p.vy * dt;
@@ -1106,7 +1117,6 @@
           }
         }
 
-        // Fell into abyss
         if (p.y > VIEW_H + 40) {
           damagePlayer();
           if (state.mode === "playing" && state.hp > 0) {
@@ -1115,7 +1125,6 @@
           return;
         }
 
-        // Motion trail
         if (Math.abs(p.vx) > 20 || !p.onGround) {
           p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, alpha: 0.45 });
           if (p.trail.length > 7) p.trail.shift();
@@ -1123,7 +1132,6 @@
         p.trail.forEach(t => { t.alpha -= dt * 1.8; });
         p.trail = p.trail.filter(t => t.alpha > 0);
 
-        // Checkpoint check
         if (st.checkpoint && !state.checkpointReached) {
           const cpBox = { x: st.checkpoint.x - 16, y: st.checkpoint.y - 44, w: 32, h: 44 };
           if (rectsOverlap(p, cpBox)) {
@@ -1135,7 +1143,6 @@
           }
         }
 
-        // Switches check
         for (const sw of st.switches) {
           if (rectsOverlap(p, sw)) {
             const br = st.bridges.find(b => b.id === sw.targetBridgeId);
@@ -1148,7 +1155,6 @@
           }
         }
 
-        // Keys check
         for (const k of st.keys) {
           if (!k.collected) {
             const kBox = { x: k.x - 14, y: k.y - 14, w: 28, h: 28 };
@@ -1161,7 +1167,6 @@
           }
         }
 
-        // Spikes check
         for (const sp of st.spikes) {
           const hitBox = { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 };
           if (rectsOverlap(p, hitBox)) {
@@ -1170,7 +1175,6 @@
           }
         }
 
-        // Drones check (stomp from above vs side/bottom hit)
         for (const dr of st.drones) {
           if (!dr.alive) continue;
           dr.x += dr.dir * dr.speed * dt;
@@ -1194,7 +1198,6 @@
           }
         }
 
-        // Portal check when all keys collected
         const allKeysCollected = st.keys.every(k => k.collected);
         if (allKeysCollected && st.portal) {
           const portalBox = { x: st.portal.x - 18, y: st.portal.y - 26, w: 36, h: 52 };
@@ -1212,7 +1215,6 @@
           }
         }
 
-        // Particles update
         for (const pt of state.particles) {
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
@@ -1225,11 +1227,10 @@
       function render() {
         ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-        // Background grid & subtle stars
         ctx.fillStyle = "#070c18";
         ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.055)";
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.06)";
         ctx.lineWidth = 1;
         const gridSize = 40;
         for (let gx = 0; gx <= VIEW_W; gx += gridSize) {
@@ -1250,7 +1251,7 @@
 
         // Static platforms
         for (const plat of st.platforms) {
-          ctx.fillStyle = "#12203b";
+          ctx.fillStyle = "#16294a";
           ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
           ctx.fillStyle = "#00f0ff";
           ctx.fillRect(plat.x, plat.y, plat.w, 3);
@@ -1258,7 +1259,7 @@
 
         // Moving platforms
         for (const mp of st.movingPlatforms) {
-          ctx.fillStyle = "#291847";
+          ctx.fillStyle = "#2b194c";
           ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
           ctx.strokeStyle = "#b84dff";
           ctx.lineWidth = 1.5;
@@ -1268,14 +1269,14 @@
         // Bridges
         for (const br of st.bridges) {
           if (br.active) {
-            ctx.fillStyle = "rgba(0, 255, 157, 0.28)";
+            ctx.fillStyle = "rgba(0, 255, 157, 0.3)";
             ctx.fillRect(br.x, br.y, br.w, br.h);
             ctx.fillStyle = "#00ff9d";
             ctx.fillRect(br.x, br.y, br.w, 3);
           } else {
             ctx.save();
             ctx.setLineDash([6, 6]);
-            ctx.strokeStyle = "rgba(0, 255, 157, 0.35)";
+            ctx.strokeStyle = "rgba(0, 255, 157, 0.4)";
             ctx.strokeRect(br.x, br.y, br.w, br.h);
             ctx.restore();
           }
@@ -1309,7 +1310,7 @@
         // Checkpoint pole
         if (st.checkpoint) {
           const cp = st.checkpoint;
-          ctx.strokeStyle = state.checkpointReached ? "#00ff9d" : "#64748b";
+          ctx.strokeStyle = state.checkpointReached ? "#00ff9d" : "#94a3b8";
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(cp.x, cp.y);
@@ -1346,13 +1347,13 @@
           const px = st.portal.x;
           const py = st.portal.y;
           ctx.save();
-          ctx.strokeStyle = unlocked ? "#00ff9d" : "#64748b";
+          ctx.strokeStyle = unlocked ? "#00ff9d" : "#94a3b8";
           ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.ellipse(px, py, 16, 26, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.fillStyle = unlocked ? "rgba(0, 255, 157, 0.22)" : "rgba(100, 116, 139, 0.14)";
+          ctx.fillStyle = unlocked ? "rgba(0, 255, 157, 0.25)" : "rgba(148, 163, 184, 0.16)";
           ctx.beginPath();
           ctx.ellipse(px, py, 12, 21, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1364,7 +1365,11 @@
           if (!dr.alive) continue;
           ctx.fillStyle = "#ff3b5c";
           ctx.beginPath();
-          ctx.roundRect(dr.x, dr.y + 4, 28, 16, 6);
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(dr.x, dr.y + 4, 28, 16, 6);
+          } else {
+            ctx.rect(dr.x, dr.y + 4, 28, 16);
+          }
           ctx.fill();
           ctx.fillStyle = "#ffd13b";
           ctx.fillRect(dr.x + (dr.dir > 0 ? 17 : 5), dr.y + 9, 6, 5);
@@ -1391,7 +1396,11 @@
           // Body
           ctx.fillStyle = "#00f0ff";
           ctx.beginPath();
-          ctx.roundRect(-12, -34, 24, 32, 6);
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(-12, -34, 24, 32, 6);
+          } else {
+            ctx.rect(-12, -34, 24, 32);
+          }
           ctx.fill();
 
           // Visor
@@ -1423,7 +1432,7 @@
 
       // Event bindings
       document.getElementById("btnStart").addEventListener("click", () => {
-        loadStage(1, true);
+        loadStage(1, false);
       });
 
       document.getElementById("btnCloseMission").addEventListener("click", () => {
@@ -1441,12 +1450,12 @@
 
       document.getElementById("btnNextStage").addEventListener("click", () => {
         if (state.stageNum < TOTAL_STAGES) {
-          loadStage(state.stageNum + 1, true);
+          loadStage(state.stageNum + 1, false);
         }
       });
 
       document.getElementById("btnPlayAgain100").addEventListener("click", () => {
-        loadStage(1, true);
+        loadStage(1, false);
       });
 
       document.getElementById("btnRestartStage").addEventListener("click", () => {
@@ -1456,7 +1465,7 @@
       document.getElementById("btnJumpStage").addEventListener("click", () => {
         const target = parseInt(jumpStageInput.value, 10);
         if (!Number.isNaN(target)) {
-          loadStage(target, true);
+          loadStage(target, false);
         }
       });
 
@@ -1464,7 +1473,7 @@
         if (e.key === "Enter") {
           const target = parseInt(jumpStageInput.value, 10);
           if (!Number.isNaN(target)) {
-            loadStage(target, true);
+            loadStage(target, false);
           }
         }
       });
@@ -1509,19 +1518,24 @@
 
       // Touch controls
       function bindHoldBtn(el, onDown, onUp) {
-        el.addEventListener("pointerdown", (e) => {
+        if (!el) return;
+        const downHandler = (e) => {
           e.preventDefault();
           el.classList.add("active");
           onDown();
-        });
-        const release = (e) => {
+        };
+        const upHandler = (e) => {
           e.preventDefault();
           el.classList.remove("active");
           if (onUp) onUp();
         };
-        el.addEventListener("pointerup", release);
-        el.addEventListener("pointercancel", release);
-        el.addEventListener("pointerleave", release);
+        el.addEventListener("pointerdown", downHandler, { passive: false });
+        el.addEventListener("pointerup", upHandler, { passive: false });
+        el.addEventListener("pointercancel", upHandler, { passive: false });
+        el.addEventListener("pointerleave", upHandler, { passive: false });
+        el.addEventListener("touchstart", downHandler, { passive: false });
+        el.addEventListener("touchend", upHandler, { passive: false });
+        el.addEventListener("touchcancel", upHandler, { passive: false });
       }
 
       bindHoldBtn(
@@ -1540,14 +1554,9 @@
         null
       );
 
-      // Initialize preview stage in background
-      state.currentStage = getStageBlueprint(1);
-      state.currentStage.keys = state.currentStage.keys.map((k, idx) => ({ ...k, id: idx, collected: false, bob: idx }));
-      resetPlayerTo(state.currentStage.spawn.x, state.currentStage.spawn.y);
-      updateHUD();
-
+      loadStage(1, false);
       requestAnimationFrame(loop);
     })();
   </script>
 </body>
-</html>
+  </html>
