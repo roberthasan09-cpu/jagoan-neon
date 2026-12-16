@@ -994,8 +994,14 @@
         hudCp.textContent = state.checkpointReached ? "CP: AKTIF ✓" : "CP: BELUM AKTIF";
       }
 
+      let lastJumpTime = 0;
+
       function triggerJump() {
         if (state.mode !== "playing") return;
+        const now = performance.now();
+        if (now - lastJumpTime < 110) return;
+        lastJumpTime = now;
+
         const p = state.player;
         if (p.jumpsLeft > 0) {
           const isFirst = p.jumpsLeft === 2;
@@ -1516,47 +1522,84 @@
         }
       });
 
-      // Touch controls
-      function bindHoldBtn(el, onDown, onUp) {
+      // Touch controls (separate pointer & touch handling so taps never double-fire or get swallowed)
+      function bindMoveBtn(el, onDown, onUp) {
         if (!el) return;
-        const downHandler = (e) => {
+        let activeTouchId = null;
+
+        const press = (e) => {
           e.preventDefault();
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            if (activeTouchId !== null) return;
+            activeTouchId = e.changedTouches[0].identifier;
+          }
           el.classList.add("active");
           onDown();
         };
-        const upHandler = (e) => {
+
+        const release = (e) => {
           e.preventDefault();
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            const matched = Array.from(e.changedTouches).some(t => t.identifier === activeTouchId);
+            if (!matched && activeTouchId !== null) return;
+            activeTouchId = null;
+          } else {
+            activeTouchId = null;
+          }
           el.classList.remove("active");
           if (onUp) onUp();
         };
-        el.addEventListener("pointerdown", downHandler, { passive: false });
-        el.addEventListener("pointerup", upHandler, { passive: false });
-        el.addEventListener("pointercancel", upHandler, { passive: false });
-        el.addEventListener("pointerleave", upHandler, { passive: false });
-        el.addEventListener("touchstart", downHandler, { passive: false });
-        el.addEventListener("touchend", upHandler, { passive: false });
-        el.addEventListener("touchcancel", upHandler, { passive: false });
+
+        el.addEventListener("pointerdown", press, { passive: false });
+        el.addEventListener("pointerup", release, { passive: false });
+        el.addEventListener("pointercancel", release, { passive: false });
+        el.addEventListener("pointerleave", release, { passive: false });
+        el.addEventListener("touchstart", press, { passive: false });
+        el.addEventListener("touchend", release, { passive: false });
+        el.addEventListener("touchcancel", release, { passive: false });
       }
 
-      bindHoldBtn(
+      function bindJumpBtn(el) {
+        if (!el) return;
+        let touchHandled = false;
+
+        const onTap = (e, fromTouch) => {
+          e.preventDefault();
+          if (fromTouch) {
+            touchHandled = true;
+            setTimeout(() => { touchHandled = false; }, 220);
+          } else if (touchHandled) {
+            return;
+          }
+          el.classList.add("active");
+          triggerJump();
+          setTimeout(() => el.classList.remove("active"), 110);
+        };
+
+        el.addEventListener("touchstart", (e) => onTap(e, true), { passive: false });
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch") onTap(e, false);
+        }, { passive: false });
+        el.addEventListener("click", (e) => {
+          if (e.detail === 0) onTap(e, false);
+        });
+      }
+
+      bindMoveBtn(
         document.getElementById("touchLeft"),
         () => { input.left = true; },
         () => { input.left = false; }
       );
-      bindHoldBtn(
+      bindMoveBtn(
         document.getElementById("touchRight"),
         () => { input.right = true; },
         () => { input.right = false; }
       );
-      bindHoldBtn(
-        document.getElementById("touchJump"),
-        () => { triggerJump(); },
-        null
-      );
+      bindJumpBtn(document.getElementById("touchJump"));
 
       loadStage(1, false);
       requestAnimationFrame(loop);
     })();
   </script>
 </body>
-  </html>
+</html>
