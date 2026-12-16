@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CYBER RUNNER: KEY QUEST — 100 Stage</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-panel: rgba(13, 20, 36, 0.9);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --gold: #ffd13b;
+      --green: #00ff9d;
+      --red: #ff3b5c;
+      --purple: #b84dff;
+      --text: #eef6ff;
+      --muted: #8fa6c4;
+      --border: rgba(0, 240, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #111b33 0%, var(--bg-dark) 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
+      z-index: 5;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge.stage { border-color: rgba(0, 240, 255, 0.45); color: var(--cyan); }
+    .badge.keys { border-color: rgba(255, 209, 59, 0.45); color: var(--gold); }
+    .badge.hp { border-color: rgba(255, 59, 92, 0.45); color: #ff7b93; }
+    .badge.cp { border-color: rgba(0, 255, 157, 0.4); color: var(--green); }
+
+    .btn-mini {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .mission-strip {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: #d8f7ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-strip strong {
+      color: var(--cyan);
+    }
+
+    .stage-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stage-jump input {
+      width: 52px;
+      background: #091020;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 260px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(0, 240, 255, 0.12);
+      background: #060a13;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      max-width: 470px;
+      width: 100%;
+      background: linear-gradient(160deg, rgba(16, 26, 48, 0.96), rgba(9, 15, 29, 0.98));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 16px;
+      padding: 20px 22px;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.16);
+    }
+
+    .card h1, .card h2 {
+      margin: 0 0 8px;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+    }
+
+    .card p {
+      margin: 6px 0 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card ul {
+      text-align: left;
+      margin: 10px 0 16px;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .card li strong {
+      color: var(--gold);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--cyan), #38bdf8);
+      color: #041018;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      margin: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 4px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .touch-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+      z-index: 6;
+    }
+
+    .touch-pad {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      width: 62px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(15, 25, 46, 0.92);
+      border: 1.5px solid rgba(0, 240, 255, 0.4);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .touch-btn.jump {
+      width: 96px;
+      background: rgba(255, 42, 133, 0.18);
+      border-color: rgba(255, 42, 133, 0.65);
+      color: #ff85b8;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .touch-btn.active {
+      transform: scale(0.93);
+      background: rgba(0, 240, 255, 0.28);
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+      .touch-controls {
+        display: flex;
+      }
+      #app {
+        padding: 6px;
+        gap: 6px;
+      }
+      .badge {
+        font-size: 11.5px;
+        padding: 3px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="hud">
+      <div class="hud-group">
+        <span class="badge stage" id="hudStage">STAGE 1 / 100</span>
+        <span class="badge keys" id="hudKeys">KUNCI: 0/0</span>
+        <span class="badge hp" id="hudHp">NYAWA: ♥♥♥</span>
+        <span class="badge cp" id="hudCp">CP: BELUM AKTIF</span>
+      </div>
+      <div class="hud-group">
+        <label class="stage-jump">
+          Ke Stage:
+          <input type="number" id="jumpStageInput" min="1" max="100" value="1" />
+          <button class="btn-mini" id="btnJumpStage" type="button">GO</button>
+        </label>
+        <button class="btn-mini" id="btnSound" type="button">🔊 SUARA</button>
+        <button class="btn-mini" id="btnRestartStage" type="button">↻ ULANG (R)</button>
+      </div>
+    </div>
+
+    <div class="mission-strip">
+      <div id="missionText"><strong>MISI:</strong> Ambil semua kunci emas lalu masuk ke Portal Keluar.</div>
+      <div style="color: var(--muted); font-size: 11.5px; white-space: nowrap;">A/D atau ◀/▶ • Spasi/W/▲ (2x Jump)</div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+      <!-- Start Overlay -->
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <h1>CYBER RUNNER: KEY QUEST</h1>
+          <p>Petualangan 100 stage penuh sakelar energi, jembatan cahaya, checkpoint aman, kunci data, dan portal keluar.</p>
+          <ul>
+            <li><strong>Kunci Emas:</strong> Kumpulkan seluruh kunci di stage untuk membuka Portal Keluar.</li>
+            <li><strong>Sakelar &amp; Jembatan:</strong> Injak tombol sakelar untuk memunculkan jembatan atau membuka jalur.</li>
+            <li><strong>Checkpoint (CP):</strong> Sentuh tiang CP agar kalau gagal kamu langsung lanjut dari titik CP di stage yang sama.</li>
+            <li><strong>Drone Patroli:</strong> Hindari atau injak bagian atas drone untuk menghancurkannya.</li>
+          </ul>
+          <button class="btn-primary" id="btnStart" type="button">MULAI PETUALANGAN</button>
+        </div>
+      </div>
+
+      <!-- Stage Mission Modal -->
+      <div class="overlay hidden" id="missionOverlay">
+        <div class="card">
+          <h2 id="modalStageTitle">STAGE 1</h2>
+          <p id="modalStageDesc">Deskripsi misi stage.</p>
+          <button class="btn-primary" id="btnCloseMission" type="button">PAHAM • MAIN SEKARANG</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="card">
+          <h2 style="color: var(--red); text-shadow: 0 0 14px rgba(255,59,92,0.5);">SINYAL TERPUTUS</h2>
+          <p id="gameOverInfo">Kamu bisa melanjutkan langsung dari checkpoint terakhir di stage ini.</p>
+          <button class="btn-primary" id="btnContinueCp" type="button">LANJUT DARI CHECKPOINT / STAGE</button>
+          <button class="btn-secondary" id="btnRetryFromStageStart" type="button">ULANG AWAL STAGE</button>
+        </div>
+      </div>
+
+      <!-- Stage Clear Overlay -->
+      <div class="overlay hidden" id="stageClearOverlay">
+        <div class="card">
+          <h2 style="color: var(--green); text-shadow: 0 0 14px rgba(0,255,157,0.45);">STAGE SELESAI!</h2>
+          <p id="stageClearInfo">Akses data terkunci dan portal berikutnya terbuka.</p>
+          <button class="btn-primary" id="btnNextStage" type="button">LANJUT KE STAGE BERIKUTNYA</button>
+        </div>
+      </div>
+
+      <!-- Victory 100 Overlay -->
+      <div class="overlay hidden" id="victoryOverlay">
+        <div class="card">
+          <h2 style="color: var(--gold); text-shadow: 0 0 16px rgba(255,209,59,0.5);">100 STAGE TERTAKLUKKAN!</h2>
+          <p>Luar biasa! Kamu berhasil menuntaskan seluruh 100 stage CYBER RUNNER: KEY QUEST.</p>
+          <button class="btn-primary" id="btnPlayAgain100" type="button">MAIN LAGI DARI STAGE 1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="touch-controls" id="touchControls">
+      <div class="touch-pad">
+        <button class="touch-btn" id="touchLeft" type="button" aria-label="Kiri">◀</button>
+        <button class="touch-btn" id="touchRight" type="button" aria-label="Kanan">▶</button>
+      </div>
+      <button class="touch-btn jump" id="touchJump" type="button" aria-label="Lompat">LOMPAT 2X</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const TOTAL_STAGES = 100;
+      const VIEW_W = 900;
+      const VIEW_H = 520;
+      const GRAVITY = 1580;
+      const MOVE_SPEED = 290;
+      const JUMP_VEL = -565;
+      const DOUBLE_JUMP_VEL = -525;
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // HUD elements
+      const hudStage = document.getElementById("hudStage");
+      const hudKeys = document.getElementById("hudKeys");
+      const hudHp = document.getElementById("hudHp");
+      const hudCp = document.getElementById("hudCp");
+      const missionText = document.getElementById("missionText");
+      const jumpStageInput = document.getElementById("jumpStageInput");
+
+      // Overlays
+      const startOverlay = document.getElementById("startOverlay");
+      const missionOverlay = document.getElementById("missionOverlay");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const stageClearOverlay = document.getElementById("stageClearOverlay");
+      const victoryOverlay = document.getElementById("victoryOverlay");
+
+      const modalStageTitle = document.getElementById("modalStageTitle");
+      const modalStageDesc = document.getElementById("modalStageDesc");
+      const gameOverInfo = document.getElementById("gameOverInfo");
+      const stageClearInfo = document.getElementById("stageClearInfo");
+
+      // Sound synthesizer
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playTone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {}
+      }
+
+      const sfx = {
+        jump: () => playTone(360, 0.12, "triangle", 0.08),
+        doubleJump: () => playTone(560, 0.14, "sine", 0.09),
+        key: () => {
+          playTone(740, 0.09, "sine", 0.09, 0);
+          playTone(990, 0.14, "triangle", 0.09, 0.07);
+        },
+        switchOn: () => {
+          playTone(440, 0.1, "square", 0.05, 0);
+          playTone(660, 0.14, "square", 0.05, 0.08);
+        },
+        cp: () => {
+          playTone(523, 0.09, "sine", 0.08, 0);
+          playTone(659, 0.09, "sine", 0.08, 0.08);
+          playTone(784, 0.15, "sine", 0.08, 0.16);
+        },
+        stomp: () => playTone(210, 0.16, "sawtooth", 0.07),
+        hurt: () => playTone(145, 0.25, "sawtooth", 0.1),
+        win: () => {
+          playTone(587, 0.1, "triangle", 0.09, 0);
+          playTone(784, 0.1, "triangle", 0.09, 0.1);
+          playTone(1046, 0.22, "triangle", 0.1, 0.2);
+        }
+      };
+
+      // Deterministic PRNG for procedural stages 7..100
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const HANDCRAFTED_STAGES = {
+        1: {
+          name: "Gerbang Neon",
+          mission: "Ambil 2 Kunci Emas lalu masuk ke Portal Keluar di kanan atas.",
+          spawn: { x: 55, y: 410 },
+          portal: { x: 810, y: 155 },
+          checkpoint: { x: 430, y: 345 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 200, y: 390, w: 150, h: 18 },
+            { x: 390, y: 345, w: 160, h: 18 },
+            { x: 600, y: 280, w: 150, h: 18 },
+            { x: 760, y: 215, w: 130, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [
+            { x: 565, y: 449, w: 48, h: 16 }
+          ],
+          drones: [],
+          keys: [
+            { x: 275, y: 350 },
+            { x: 675, y: 240 }
+          ]
+        },
+        2: {
+          name: "Jembatan Energi",
+          mission: "Naik via pijakan tengah ke kiri atas, injak Sakelar Pink untuk memunculkan jembatan, ambil 2 Kunci, lalu naik lift ke Portal.",
+          spawn: { x: 45, y: 380 },
+          portal: { x: 815, y: 125 },
+          checkpoint: { x: 465, y: 430 },
+          platforms: [
+            { x: 0, y: 435, w: 250, h: 85 },
+            { x: 155, y: 335, w: 95, h: 16 },
+            { x: 45, y: 225, w: 170, h: 18 },
+            { x: 420, y: 435, w: 320, h: 85 },
+            { x: 765, y: 185, w: 130, h: 18 }
+          ],
+          movingPlatforms: [
+            { x: 715, y: 390, w: 85, h: 16, axis: "y", min: 195, max: 410, speed: 95, dir: -1 }
+          ],
+          switches: [
+            { id: "s2", x: 175, y: 211, w: 34, h: 14, targetBridgeId: "b2" }
+          ],
+          bridges: [
+            { id: "b2", x: 255, y: 428, w: 160, h: 14, active: false }
+          ],
+          spikes: [
+            { x: 555, y: 419, w: 46, h: 16 }
+          ],
+          drones: [],
+          keys: [
+            { x: 90, y: 185 },
+            { x: 655, y: 395 }
+          ]
+        },
+        3: {
+          name: "Patroli Drone",
+          mission: "Kumpulkan 3 Kunci Emas. Kamu bisa melompati atau menginjak kepala drone dari atas!",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 140 },
+          checkpoint: { x: 455, y: 320 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 160, y: 385, w: 150, h: 18 },
+            { x: 380, y: 320, w: 170, h: 18 },
+            { x: 600, y: 260, w: 140, h: 18 },
+            { x: 770, y: 200, w: 120, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [
+            { x: 335, y: 449, w: 45, h: 16 },
+            { x: 640, y: 449, w: 50, h: 16 }
+          ],
+          drones: [
+            { x: 230, y: 432, minX: 110, maxX: 320, speed: 95, dir: 1, alive: true },
+            { x: 540, y: 432, minX: 400, maxX: 625, speed: 115, dir: -1, alive: true }
+          ],
+          keys: [
+            { x: 235, y: 345 },
+            { x: 465, y: 280 },
+            { x: 670, y: 220 }
+          ]
+        },
+        4: {
+          name: "Sirkuit Ganda",
+          mission: "Aktifkan 2 Sakelar untuk membuka 2 Jembatan Energi, kumpulkan 3 Kunci, dan capai Portal.",
+          spawn: { x: 40, y: 380 },
+          portal: { x: 825, y: 150 },
+          checkpoint: { x: 440, y: 350 },
+          platforms: [
+            { x: 0, y: 435, w: 190, h: 85 },
+            { x: 355, y: 350, w: 185, h: 18 },
+            { x: 695, y: 295, w: 90, h: 18 },
+            { x: 785, y: 210, w: 115, h: 18 }
+          ],
+          switches: [
+            { id: "s4a", x: 110, y: 421, w: 34, h: 14, targetBridgeId: "b4a" },
+            { id: "s4b", x: 450, y: 336, w: 34, h: 14, targetBridgeId: "b4b" }
+          ],
+          bridges: [
+            { id: "b4a", x: 195, y: 428, w: 155, h: 14, active: false },
+            { id: "b4b", x: 545, y: 342, w: 145, h: 14, active: false }
+          ],
+          spikes: [
+            { x: 390, y: 334, w: 36, h: 16 }
+          ],
+          drones: [
+            { x: 470, y: 318, minX: 365, maxX: 525, speed: 85, dir: 1, alive: true }
+          ],
+          keys: [
+            { x: 125, y: 280 },
+            { x: 495, y: 235 },
+            { x: 740, y: 255 }
+          ]
+        },
+        5: {
+          name: "Lorong Laser Ganda",
+          mission: "Waspada duri dan drone patroli. Ambil 3 Kunci lalu lompat ke Portal Keluar.",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 120 },
+          checkpoint: { x: 450, y: 300 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 150, y: 375, w: 135, h: 18 },
+            { x: 380, y: 300, w: 155, h: 18 },
+            { x: 590, y: 235, w: 135, h: 18 },
+            { x: 765, y: 180, w: 125, h: 18 }
+          ],
+          switches: [
+            { id: "s5", x: 205, y: 361, w: 34, h: 14, targetBridgeId: "b5" }
+          ],
+          bridges: [
+            { id: "b5", x: 535, y: 294, w: 55, h: 14, active: false }
+          ],
+          spikes: [
+            { x: 295, y: 449, w: 48, h: 16 },
+            { x: 540, y: 449, w: 48, h: 16 },
+            { x: 730, y: 449, w: 48, h: 16 }
+          ],
+          drones: [
+            { x: 200, y: 432, minX: 90, maxX: 280, speed: 125, dir: 1, alive: true },
+            { x: 460, y: 432, minX: 355, maxX: 525, speed: 130, dir: -1, alive: true },
+            { x: 640, y: 202, minX: 595, maxX: 710, speed: 80, dir: 1, alive: true }
+          ],
+          keys: [
+            { x: 215, y: 335 },
+            { x: 455, y: 260 },
+            { x: 655, y: 195 }
+          ]
+        },
+        6: {
+          name: "Menara Siber Terakhir",
+          mission: "Daki lift & platform menara, aktifkan sakelar, kumpulkan 4 Kunci, dan tembus Portal!",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 105 },
+          checkpoint: { x: 455, y: 285 },
+          platforms: [
+            { x: 0, y: 465, w: 340, h: 55 },
+            { x: 375, y: 415, w: 210, h: 18 },
+            { x: 390, y: 285, w: 160, h: 18 },
+            { x: 150, y: 225, w: 155, h: 18 },
+            { x: 610, y: 215, w: 115, h: 18 },
+            { x: 765, y: 165, w: 125, h: 18 }
+          ],
+          movingPlatforms: [
+            { x: 625, y: 380, w: 90, h: 16, axis: "y", min: 220, max: 430, speed: 105, dir: -1 }
+          ],
+          switches: [
+            { id: "s6", x: 215, y: 211, w: 34, h: 14, targetBridgeId: "b6" }
+          ],
+          bridges: [
+            { id: "b6", x: 550, y: 278, w: 60, h: 14, active: false }
+          ],
+          spikes: [
+            { x: 445, y: 399, w: 42, h: 16 }
+          ],
+          drones: [
+            { x: 220, y: 432, minX: 110, maxX: 320, speed: 120, dir: 1, alive: true },
+            { x: 460, y: 252, minX: 395, maxX: 535, speed: 95, dir: -1, alive: true }
+          ],
+          keys: [
+            { x: 140, y: 425 },
+            { x: 225, y: 185 },
+            { x: 470, y: 245 },
+            { x: 665, y: 175 }
+          ]
+        }
+      };
+
+      const SECTOR_NAMES = [
+        "Koridor Neon",
+        "Jembatan Data",
+        "Sektor Drone",
+        "Gerbang Sirkuit",
+        "Menara Matriks",
+        "Zona Pulse",
+        "Relai Cahaya",
+        "Kubah Siber"
+      ];
+
+      function generateProceduralStage(stageNum) {
+        const rng = mulberry32(stageNum * 7919 + 104729);
+        const sector = SECTOR_NAMES[(stageNum - 7) % SECTOR_NAMES.length];
+        const difficulty = Math.min(1, (stageNum - 7) / 93);
+
+        const platforms = [
+          { x: 0, y: 468, w: 235, h: 52 },
+          { x: 665, y: 468, w: 235, h: 52 }
+        ];
+
+        // Generate 4 intermediate stepping platforms ensuring reachable vertical & horizontal steps
+        const stepSpecs = [
+          { xMin: 180, xMax: 275, yMin: 375, yMax: 425, w: 125 },
+          { xMin: 345, xMax: 455, yMin: 300, yMax: 360, w: 145 },
+          { xMin: 520, xMax: 635, yMin: 225, yMax: 295, w: 130 },
+          { xMin: 715, xMax: 775, yMin: 160, yMax: 215, w: 135 }
+        ];
+
+        let prevY = 468;
+        stepSpecs.forEach((spec, idx) => {
+          const px = Math.round(spec.xMin + rng() * (spec.xMax - spec.xMin));
+          let py = Math.round(spec.yMin + rng() * (spec.yMax - spec.yMin));
+          // Keep vertical climb within comfortable double-jump range (~115px max per step)
+          if (prevY - py > 115) {
+            py = prevY - 110;
+          }
+          platforms.push({ x: px, y: py, w: spec.w, h: 18 });
+          prevY = py;
+        });
+
+        const topPlat = platforms[platforms.length - 1];
+        const midPlat = platforms[2];
+        const cpPlat = platforms[3];
+
+        const movingPlatforms = [];
+        if (stageNum % 2 === 1 || rng() > 0.45) {
+          movingPlatforms.push({
+            x: 265,
+            y: 350,
+            w: 85,
+            h: 16,
+            axis: stageNum % 3 === 0 ? "x" : "y",
+            min: stageNum % 3 === 0 ? 225 : 225,
+            max: stageNum % 3 === 0 ? 375 : 425,
+            speed: Math.round(80 + difficulty * 75),
+            dir: 1
+          });
+        }
+
+        const switches = [];
+        const bridges = [];
+        const hasBridge = stageNum % 2 === 0;
+        if (hasBridge) {
+          const swPlat = platforms[1];
+          const swId = `sw_${stageNum}`;
+          const brId = `br_${stageNum}`;
+          switches.push({
+            id: swId,
+            x: Math.round(swPlat.x + swPlat.w * 0.4),
+            y: swPlat.y - 14,
+            w: 34,
+            h: 14,
+            targetBridgeId: brId
+          });
+          bridges.push({
+            id: brId,
+            x: Math.round(cpPlat.x + cpPlat.w),
+            y: cpPlat.y + 4,
+            w: 95,
+            h: 14,
+            active: false
+          });
+        }
+
+        const spikes = [];
+        if (stageNum >= 8 && rng() > 0.35) {
+          spikes.push({
+            x: Math.round(midPlat.x + midPlat.w * 0.55),
+            y: midPlat.y - 16,
+            w: 36,
+            h: 16
+          });
+        }
+
+        const drones = [];
+        const droneCount = stageNum < 15 ? 1 : stageNum < 45 ? 2 : 3;
+        const droneSpeedBase = Math.round(85 + difficulty * 95);
+
+        for (let d = 0; d < droneCount; d++) {
+          const targetPlat = platforms[1 + (d % (platforms.length - 2))];
+          const minX = targetPlat.x + 8;
+          const maxX = Math.max(minX + 30, targetPlat.x + targetPlat.w - 36);
+          drones.push({
+            x: Math.round((minX + maxX) / 2),
+            y: targetPlat.y - 32,
+            minX,
+            maxX,
+            speed: droneSpeedBase + d * 12,
+            dir: d % 2 === 0 ? 1 : -1,
+            alive: true
+          });
+        }
+
+        const keyCount = stageNum >= 25 ? 4 : 3;
+        const keys = [];
+        const candidatePlats = [platforms[1], platforms[2], platforms[3], topPlat];
+        for (let k = 0; k < keyCount; k++) {
+          const p = candidatePlats[k % candidatePlats.length];
+          keys.push({
+            x: Math.round(p.x + p.w * 0.5),
+            y: p.y - 38
+          });
+        }
+
+        return {
+          name: `${sector} #${stageNum}`,
+          mission: hasBridge
+            ? `Injak Sakelar Pink untuk mengaktifkan jembatan, ambil ${keyCount} Kunci, dan masuk ke Portal!`
+            : `Kumpulkan ${keyCount} Kunci Emas sambil menghindari/menginjak drone lalu capai Portal!`,
+          spawn: { x: 45, y: 410 },
+          portal: {
+            x: Math.min(VIEW_W - 75, topPlat.x + topPlat.w - 52),
+            y: topPlat.y - 62
+          },
+          checkpoint: {
+            x: Math.round(cpPlat.x + cpPlat.w * 0.45),
+            y: cpPlat.y
+          },
+          platforms,
+          movingPlatforms,
+          switches,
+          bridges,
+          spikes,
+          drones,
+          keys
+        };
+      }
+
+      function getStageBlueprint(stageNum) {
+        if (HANDCRAFTED_STAGES[stageNum]) {
+          return JSON.parse(JSON.stringify(HANDCRAFTED_STAGES[stageNum]));
+        }
+        return generateProceduralStage(stageNum);
+      }
+
+      // Game state
+      const state = {
+        mode: "menu", // menu | mission | playing | gameover | stageclear | victory
+        stageNum: 1,
+        hp: 3,
+        maxHp: 3,
+        checkpointReached: false,
+        checkpointPos: { x: 55, y: 410 },
+        currentStage: null,
+        player: {
+          x: 55,
+          y: 410,
+          w: 28,
+          h: 36,
+          vx: 0,
+          vy: 0,
+          onGround: false,
+          jumpsLeft: 2,
+          facing: 1,
+          invuln: 0,
+          squashX: 1,
+          squashY: 1,
+          trail: []
+        },
+        particles: [],
+        time: 0
+      };
+
+      const input = {
+        left: false,
+        right: false,
+        jumpPressed: false
+      };
+
+      function spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 60 + Math.random() * 170;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65,
+            color,
+            size: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      function loadStage(stageNum, showMissionModal = true) {
+        state.stageNum = Math.max(1, Math.min(TOTAL_STAGES, stageNum));
+        const bp = getStageBlueprint(state.stageNum);
+        bp.movingPlatforms = bp.movingPlatforms || [];
+        bp.switches = bp.switches || [];
+        bp.bridges = bp.bridges || [];
+        bp.spikes = bp.spikes || [];
+        bp.drones = bp.drones || [];
+        bp.keys = (bp.keys || []).map((k, idx) => ({ ...k, id: idx, collected: false, bob: idx * 1.1 }));
+
+        state.currentStage = bp;
+        state.hp = state.maxHp;
+        state.checkpointReached = false;
+        state.checkpointPos = { x: bp.spawn.x, y: bp.spawn.y };
+        state.particles = [];
+
+        resetPlayerTo(bp.spawn.x, bp.spawn.y);
+        jumpStageInput.value = state.stageNum;
+        missionText.innerHTML = `<strong>STAGE ${state.stageNum} — ${bp.name}:</strong> ${bp.mission}`;
+        updateHUD();
+
+        hideAllOverlays();
+        if (showMissionModal) {
+          state.mode = "mission";
+          modalStageTitle.textContent = `STAGE ${state.stageNum}: ${bp.name.toUpperCase()}`;
+          modalStageDesc.textContent = bp.mission;
+          missionOverlay.classList.remove("hidden");
+        } else {
+          state.mode = "playing";
+        }
+      }
+
+      function resetPlayerTo(x, y) {
+        state.player.x = x;
+        state.player.y = y;
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.player.onGround = false;
+        state.player.jumpsLeft = 2;
+        state.player.invuln = 0.7;
+        state.player.squashX = 1;
+        state.player.squashY = 1;
+        state.player.trail = [];
+      }
+
+      function respawnFromCheckpoint() {
+        const st = state.currentStage;
+        state.hp = state.maxHp;
+        // Restore alive drones if needed
+        st.drones.forEach(d => { d.alive = true; });
+        resetPlayerTo(state.checkpointPos.x, state.checkpointPos.y - 8);
+        updateHUD();
+        hideAllOverlays();
+        state.mode = "playing";
+      }
+
+      function hideAllOverlays() {
+        startOverlay.classList.add("hidden");
+        missionOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        stageClearOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
+      }
+
+      function updateHUD() {
+        const st = state.currentStage;
+        const totalKeys = st ? st.keys.length : 0;
+        const collectedKeys = st ? st.keys.filter(k => k.collected).length : 0;
+
+        hudStage.textContent = `STAGE ${state.stageNum} / ${TOTAL_STAGES}`;
+        hudKeys.textContent = `KUNCI: ${collectedKeys}/${totalKeys}`;
+        const hearts = "♥".repeat(Math.max(0, state.hp)) + "♡".repeat(Math.max(0, state.maxHp - state.hp));
+        hudHp.textContent = `NYAWA: ${hearts}`;
+        hudCp.textContent = state.checkpointReached ? "CP: AKTIF ✓" : "CP: BELUM AKTIF";
+      }
+
+      function triggerJump() {
+        if (state.mode !== "playing") return;
+        const p = state.player;
+        if (p.jumpsLeft > 0) {
+          const isFirst = p.jumpsLeft === 2;
+          p.vy = isFirst ? JUMP_VEL : DOUBLE_JUMP_VEL;
+          p.onGround = false;
+          p.jumpsLeft -= 1;
+          p.squashX = 0.78;
+          p.squashY = 1.24;
+          spawnParticles(p.x + p.w / 2, p.y + p.h, isFirst ? "#00f0ff" : "#ff2a85", 8);
+          if (isFirst) sfx.jump();
+          else sfx.doubleJump();
+        }
+      }
+
+      function damagePlayer() {
+        const p = state.player;
+        if (p.invuln > 0 || state.mode !== "playing") return;
+
+        state.hp -= 1;
+        p.invuln = 1.1;
+        p.vy = -340;
+        p.squashX = 1.25;
+        p.squashY = 0.75;
+        sfx.hurt();
+        spawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#ff3b5c", 16);
+        updateHUD();
+
+        if (state.hp <= 0) {
+          state.mode = "gameover";
+          gameOverInfo.textContent = state.checkpointReached
+            ? `Kamu gagal di Stage ${state.stageNum}, tapi Checkpoint sudah aktif! Tekan tombol di bawah untuk lanjut dari Checkpoint.`
+            : `Kamu gagal di Stage ${state.stageNum}. Tekan tombol di bawah untuk melanjutkan Stage ${state.stageNum}.`;
+          gameOverOverlay.classList.remove("hidden");
+        }
+      }
+
+      function rectsOverlap(a, b) {
+        return (
+          a.x < b.x + b.w &&
+          a.x + a.w > b.x &&
+          a.y < b.y + b.h &&
+          a.y + a.h > b.y
+        );
+      }
+
+      function stepPhysics(dt) {
+        if (state.mode !== "playing") return;
+        const st = state.currentStage;
+        const p = state.player;
+
+        state.time += dt;
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+
+        // Relax squash & stretch smoothly
+        p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
+        p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+
+        // Horizontal movement
+        let moveDir = 0;
+        if (input.left) moveDir -= 1;
+        if (input.right) moveDir += 1;
+
+        p.vx = moveDir * MOVE_SPEED;
+        if (moveDir !== 0) p.facing = moveDir;
+
+        // Update moving platforms
+        for (const mp of st.movingPlatforms) {
+          const prevX = mp.x;
+          const prevY = mp.y;
+          if (mp.axis === "x") {
+            mp.x += mp.dir * mp.speed * dt;
+            if (mp.x <= mp.min) { mp.x = mp.min; mp.dir = 1; }
+            if (mp.x + mp.w >= mp.max) { mp.x = mp.max - mp.w; mp.dir = -1; }
+          } else {
+            mp.y += mp.dir * mp.speed * dt;
+            if (mp.y <= mp.min) { mp.y = mp.min; mp.dir = 1; }
+            if (mp.y + mp.h >= mp.max) { mp.y = mp.max - mp.h; mp.dir = -1; }
+          }
+          mp.dx = mp.x - prevX;
+          mp.dy = mp.y - prevY;
+        }
+
+        // Move X & collide with solid platforms
+        p.x += p.vx * dt;
+        if (p.x < 0) p.x = 0;
+        if (p.x + p.w > VIEW_W) p.x = VIEW_W - p.w;
+
+        const activeSolids = [
+          ...st.platforms,
+          ...st.movingPlatforms,
+          ...st.bridges.filter(b => b.active)
+        ];
+
+        for (const plat of activeSolids) {
+          if (rectsOverlap(p, plat)) {
+            if (p.vx > 0) p.x = plat.x - p.w;
+            else if (p.vx < 0) p.x = plat.x + plat.w;
+          }
+        }
+
+        // Apply gravity & move Y
+        const wasOnGround = p.onGround;
+        p.vy += GRAVITY * dt;
+        p.y += p.vy * dt;
+        p.onGround = false;
+
+        for (const plat of activeSolids) {
+          if (rectsOverlap(p, plat)) {
+            if (p.vy > 0) {
+              p.y = plat.y - p.h;
+              if (!wasOnGround && p.vy > 180) {
+                p.squashX = 1.2;
+                p.squashY = 0.8;
+              }
+              p.vy = 0;
+              p.onGround = true;
+              p.jumpsLeft = 2;
+              if (plat.dx) p.x += plat.dx;
+              if (plat.dy) p.y += plat.dy;
+            } else if (p.vy < 0) {
+              p.y = plat.y + plat.h;
+              p.vy = 0;
+            }
+          }
+        }
+
+        // Fell into abyss
+        if (p.y > VIEW_H + 40) {
+          damagePlayer();
+          if (state.mode === "playing" && state.hp > 0) {
+            resetPlayerTo(state.checkpointPos.x, state.checkpointPos.y - 8);
+          }
+          return;
+        }
+
+        // Motion trail
+        if (Math.abs(p.vx) > 20 || !p.onGround) {
+          p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, alpha: 0.45 });
+          if (p.trail.length > 7) p.trail.shift();
+        }
+        p.trail.forEach(t => { t.alpha -= dt * 1.8; });
+        p.trail = p.trail.filter(t => t.alpha > 0);
+
+        // Checkpoint check
+        if (st.checkpoint && !state.checkpointReached) {
+          const cpBox = { x: st.checkpoint.x - 16, y: st.checkpoint.y - 44, w: 32, h: 44 };
+          if (rectsOverlap(p, cpBox)) {
+            state.checkpointReached = true;
+            state.checkpointPos = { x: st.checkpoint.x - p.w / 2, y: st.checkpoint.y - p.h - 2 };
+            sfx.cp();
+            spawnParticles(st.checkpoint.x, st.checkpoint.y - 24, "#00ff9d", 14);
+            updateHUD();
+          }
+        }
+
+        // Switches check
+        for (const sw of st.switches) {
+          if (rectsOverlap(p, sw)) {
+            const br = st.bridges.find(b => b.id === sw.targetBridgeId);
+            if (br && !br.active) {
+              br.active = true;
+              sfx.switchOn();
+              spawnParticles(sw.x + sw.w / 2, sw.y, "#ff2a85", 14);
+              spawnParticles(br.x + br.w / 2, br.y, "#00ff9d", 16);
+            }
+          }
+        }
+
+        // Keys check
+        for (const k of st.keys) {
+          if (!k.collected) {
+            const kBox = { x: k.x - 14, y: k.y - 14, w: 28, h: 28 };
+            if (rectsOverlap(p, kBox)) {
+              k.collected = true;
+              sfx.key();
+              spawnParticles(k.x, k.y, "#ffd13b", 12);
+              updateHUD();
+            }
+          }
+        }
+
+        // Spikes check
+        for (const sp of st.spikes) {
+          const hitBox = { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 };
+          if (rectsOverlap(p, hitBox)) {
+            damagePlayer();
+            return;
+          }
+        }
+
+        // Drones check (stomp from above vs side/bottom hit)
+        for (const dr of st.drones) {
+          if (!dr.alive) continue;
+          dr.x += dr.dir * dr.speed * dt;
+          if (dr.x <= dr.minX) { dr.x = dr.minX; dr.dir = 1; }
+          if (dr.x + 28 >= dr.maxX) { dr.x = dr.maxX - 28; dr.dir = -1; }
+
+          const dBox = { x: dr.x, y: dr.y, w: 28, h: 24 };
+          if (rectsOverlap(p, dBox)) {
+            const playerBottom = p.y + p.h;
+            const isStomp = p.vy > 0 && playerBottom - p.vy * dt <= dr.y + 11;
+            if (isStomp) {
+              dr.alive = false;
+              p.vy = -410;
+              p.jumpsLeft = 1;
+              sfx.stomp();
+              spawnParticles(dr.x + 14, dr.y + 12, "#ff7b93", 15);
+            } else {
+              damagePlayer();
+              return;
+            }
+          }
+        }
+
+        // Portal check when all keys collected
+        const allKeysCollected = st.keys.every(k => k.collected);
+        if (allKeysCollected && st.portal) {
+          const portalBox = { x: st.portal.x - 18, y: st.portal.y - 26, w: 36, h: 52 };
+          if (rectsOverlap(p, portalBox)) {
+            sfx.win();
+            spawnParticles(st.portal.x, st.portal.y, "#00ff9d", 24);
+            if (state.stageNum >= TOTAL_STAGES) {
+              state.mode = "victory";
+              victoryOverlay.classList.remove("hidden");
+            } else {
+              state.mode = "stageclear";
+              stageClearInfo.textContent = `Stage ${state.stageNum} (${st.name}) tuntas! Siap lanjut ke Stage ${state.stageNum + 1}?`;
+              stageClearOverlay.classList.remove("hidden");
+            }
+          }
+        }
+
+        // Particles update
+        for (const pt of state.particles) {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+        }
+        state.particles = state.particles.filter(pt => pt.life > 0);
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+        // Background grid & subtle stars
+        ctx.fillStyle = "#070c18";
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.055)";
+        ctx.lineWidth = 1;
+        const gridSize = 40;
+        for (let gx = 0; gx <= VIEW_W; gx += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, VIEW_H);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy <= VIEW_H; gy += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(VIEW_W, gy);
+          ctx.stroke();
+        }
+
+        const st = state.currentStage;
+        if (!st) return;
+
+        // Static platforms
+        for (const plat of st.platforms) {
+          ctx.fillStyle = "#12203b";
+          ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+          ctx.fillStyle = "#00f0ff";
+          ctx.fillRect(plat.x, plat.y, plat.w, 3);
+        }
+
+        // Moving platforms
+        for (const mp of st.movingPlatforms) {
+          ctx.fillStyle = "#291847";
+          ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+          ctx.strokeStyle = "#b84dff";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(mp.x, mp.y, mp.w, mp.h);
+        }
+
+        // Bridges
+        for (const br of st.bridges) {
+          if (br.active) {
+            ctx.fillStyle = "rgba(0, 255, 157, 0.28)";
+            ctx.fillRect(br.x, br.y, br.w, br.h);
+            ctx.fillStyle = "#00ff9d";
+            ctx.fillRect(br.x, br.y, br.w, 3);
+          } else {
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "rgba(0, 255, 157, 0.35)";
+            ctx.strokeRect(br.x, br.y, br.w, br.h);
+            ctx.restore();
+          }
+        }
+
+        // Switches
+        for (const sw of st.switches) {
+          const br = st.bridges.find(b => b.id === sw.targetBridgeId);
+          const isOn = br && br.active;
+          ctx.fillStyle = isOn ? "#00ff9d" : "#ff2a85";
+          ctx.fillRect(sw.x, sw.y + (isOn ? 5 : 0), sw.w, sw.h - (isOn ? 5 : 0));
+        }
+
+        // Spikes
+        for (const sp of st.spikes) {
+          const toothW = 12;
+          const count = Math.max(2, Math.floor(sp.w / toothW));
+          const step = sp.w / count;
+          ctx.fillStyle = "#ff3b5c";
+          for (let i = 0; i < count; i++) {
+            const tx = sp.x + i * step;
+            ctx.beginPath();
+            ctx.moveTo(tx, sp.y + sp.h);
+            ctx.lineTo(tx + step / 2, sp.y);
+            ctx.lineTo(tx + step, sp.y + sp.h);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Checkpoint pole
+        if (st.checkpoint) {
+          const cp = st.checkpoint;
+          ctx.strokeStyle = state.checkpointReached ? "#00ff9d" : "#64748b";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y);
+          ctx.lineTo(cp.x, cp.y - 42);
+          ctx.stroke();
+
+          ctx.fillStyle = state.checkpointReached ? "#00ff9d" : "#ff2a85";
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y - 42);
+          ctx.lineTo(cp.x + 22, cp.y - 35);
+          ctx.lineTo(cp.x, cp.y - 28);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Keys
+        for (const k of st.keys) {
+          if (k.collected) continue;
+          const bobY = k.y + Math.sin(state.time * 4 + k.bob) * 4;
+          ctx.save();
+          ctx.translate(k.x, bobY);
+          ctx.fillStyle = "#ffd13b";
+          ctx.beginPath();
+          ctx.arc(0, 0, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(6, -2, 9, 4);
+          ctx.fillRect(11, 2, 3, 4);
+          ctx.restore();
+        }
+
+        // Portal
+        if (st.portal) {
+          const unlocked = st.keys.every(k => k.collected);
+          const px = st.portal.x;
+          const py = st.portal.y;
+          ctx.save();
+          ctx.strokeStyle = unlocked ? "#00ff9d" : "#64748b";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(px, py, 16, 26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = unlocked ? "rgba(0, 255, 157, 0.22)" : "rgba(100, 116, 139, 0.14)";
+          ctx.beginPath();
+          ctx.ellipse(px, py, 12, 21, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Drones
+        for (const dr of st.drones) {
+          if (!dr.alive) continue;
+          ctx.fillStyle = "#ff3b5c";
+          ctx.beginPath();
+          ctx.roundRect(dr.x, dr.y + 4, 28, 16, 6);
+          ctx.fill();
+          ctx.fillStyle = "#ffd13b";
+          ctx.fillRect(dr.x + (dr.dir > 0 ? 17 : 5), dr.y + 9, 6, 5);
+        }
+
+        // Player & trail
+        const p = state.player;
+        for (const t of p.trail) {
+          ctx.fillStyle = `rgba(0, 240, 255, ${t.alpha * 0.35})`;
+          ctx.fillRect(t.x - 10, t.y - 12, 20, 24);
+        }
+
+        if (!(p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0)) {
+          ctx.save();
+          const cx = p.x + p.w / 2;
+          const cy = p.y + p.h;
+          ctx.translate(cx, cy);
+          ctx.scale(p.facing * p.squashX, p.squashY);
+
+          // Scarf
+          ctx.fillStyle = "#ff2a85";
+          ctx.fillRect(-16, -25, 10, 5);
+
+          // Body
+          ctx.fillStyle = "#00f0ff";
+          ctx.beginPath();
+          ctx.roundRect(-12, -34, 24, 32, 6);
+          ctx.fill();
+
+          // Visor
+          ctx.fillStyle = "#07101d";
+          ctx.fillRect(1, -28, 10, 7);
+          ctx.fillStyle = "#ffd13b";
+          ctx.fillRect(4, -26, 5, 3);
+
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of state.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        stepPhysics(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Event bindings
+      document.getElementById("btnStart").addEventListener("click", () => {
+        loadStage(1, true);
+      });
+
+      document.getElementById("btnCloseMission").addEventListener("click", () => {
+        missionOverlay.classList.add("hidden");
+        state.mode = "playing";
+      });
+
+      document.getElementById("btnContinueCp").addEventListener("click", () => {
+        respawnFromCheckpoint();
+      });
+
+      document.getElementById("btnRetryFromStageStart").addEventListener("click", () => {
+        loadStage(state.stageNum, false);
+      });
+
+      document.getElementById("btnNextStage").addEventListener("click", () => {
+        if (state.stageNum < TOTAL_STAGES) {
+          loadStage(state.stageNum + 1, true);
+        }
+      });
+
+      document.getElementById("btnPlayAgain100").addEventListener("click", () => {
+        loadStage(1, true);
+      });
+
+      document.getElementById("btnRestartStage").addEventListener("click", () => {
+        loadStage(state.stageNum, false);
+      });
+
+      document.getElementById("btnJumpStage").addEventListener("click", () => {
+        const target = parseInt(jumpStageInput.value, 10);
+        if (!Number.isNaN(target)) {
+          loadStage(target, true);
+        }
+      });
+
+      jumpStageInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const target = parseInt(jumpStageInput.value, 10);
+          if (!Number.isNaN(target)) {
+            loadStage(target, true);
+          }
+        }
+      });
+
+      document.getElementById("btnSound").addEventListener("click", (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? "🔊 SUARA" : "🔇 MUTE";
+      });
+
+      // Keyboard controls
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === jumpStageInput) return;
+        const code = e.code;
+        if (code === "ArrowLeft" || code === "KeyA") {
+          input.left = true;
+        } else if (code === "ArrowRight" || code === "KeyD") {
+          input.right = true;
+        } else if (code === "Space" || code === "ArrowUp" || code === "KeyW") {
+          e.preventDefault();
+          if (!input.jumpPressed) {
+            input.jumpPressed = true;
+            triggerJump();
+          }
+        } else if (code === "KeyR") {
+          loadStage(state.stageNum, false);
+        } else if (code === "Enter" && state.mode === "mission") {
+          missionOverlay.classList.add("hidden");
+          state.mode = "playing";
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const code = e.code;
+        if (code === "ArrowLeft" || code === "KeyA") {
+          input.left = false;
+        } else if (code === "ArrowRight" || code === "KeyD") {
+          input.right = false;
+        } else if (code === "Space" || code === "ArrowUp" || code === "KeyW") {
+          input.jumpPressed = false;
+        }
+      });
+
+      // Touch controls
+      function bindHoldBtn(el, onDown, onUp) {
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          el.classList.add("active");
+          onDown();
+        });
+        const release = (e) => {
+          e.preventDefault();
+          el.classList.remove("active");
+          if (onUp) onUp();
+        };
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+      }
+
+      bindHoldBtn(
+        document.getElementById("touchLeft"),
+        () => { input.left = true; },
+        () => { input.left = false; }
+      );
+      bindHoldBtn(
+        document.getElementById("touchRight"),
+        () => { input.right = true; },
+        () => { input.right = false; }
+      );
+      bindHoldBtn(
+        document.getElementById("touchJump"),
+        () => { triggerJump(); },
+        null
+      );
+
+      // Initialize preview stage in background
+      state.currentStage = getStageBlueprint(1);
+      state.currentStage.keys = state.currentStage.keys.map((k, idx) => ({ ...k, id: idx, collected: false, bob: idx }));
+      resetPlayerTo(state.currentStage.spawn.x, state.currentStage.spawn.y);
+      updateHUD();
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
