@@ -1,13 +1,14 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CYBER RUNNER: KEY QUEST - 100 Stage</title>
+  <title>CYBER RUNNER: KEY QUEST — 100 Stage</title>
   <style>
     :root {
       --bg-dark: #070b14;
-      --bg-panel: rgba(13, 26, 36, 0.92);
+      --bg-panel: rgba(13, 20, 36, 0.92);
       --cyan: #00f0ff;
       --magenta: #ff2a85;
       --gold: #ffd13b;
@@ -31,7 +32,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at top, #111b35 0%, var(--bg-dark) 72%);
+      background: radial-gradient(circle at top, #111b33 0%, var(--bg-dark) 72%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
@@ -57,7 +58,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -68,170 +69,339 @@
 
     .hud-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      padding: 4px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .badge.cyan { border-color: rgba(0, 240, 255, 0.45); color: var(--cyan); }
-    .badge.gold { border-color: rgba(255, 209, 59, 0.45); color: var(--gold); }
-    .badge.green { border-color: rgba(0, 255, 157, 0.45); color: var(--green); }
-    .badge.magenta { border-color: rgba(255, 42, 133, 0.45); color: var(--magenta); }
+    .badge.stage { border-color: rgba(0, 240, 255, 0.45); color: var(--cyan); }
+    .badge.keys { border-color: rgba(255, 209, 59, 0.45); color: var(--gold); }
+    .badge.hp { border-color: rgba(255, 59, 92, 0.45); color: #ff7b93; }
+    .badge.cp { border-color: rgba(0, 255, 157, 0.4); color: var(--green); }
 
-    button {
-      font-family: inherit;
-      font-weight: 700;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      padding: 6px 11px;
-      font-size: 13px;
+    .badge.meta-clickable {
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 0 12px rgba(255, 209, 59, 0.28);
     }
-
-    button:active {
-      transform: scale(0.96);
-    }
-
-    #btn-bocoran {
+    .badge.meta-clickable:hover {
+      transform: translateY(-1px);
       border-color: var(--gold);
+    }
+
+    .btn-mini {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-bocoran.locked {
+      background: rgba(143, 166, 196, 0.12);
+      color: var(--muted);
+      border-color: rgba(143, 166, 196, 0.4);
+    }
+
+    .btn-bocoran.unlocked {
+      background: rgba(255, 209, 59, 0.18);
       color: var(--gold);
-      background: rgba(255, 209, 59, 0.12);
-      box-shadow: 0 0 12px rgba(255, 209, 59, 0.18);
+      border-color: rgba(255, 209, 59, 0.75);
+      box-shadow: 0 0 14px rgba(255, 209, 59, 0.28);
     }
 
-    #btn-bocoran:hover {
-      background: rgba(255, 209, 59, 0.22);
+    .mission-strip {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: #d8f7ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .stage-box {
+    .mission-strip.meta-clickable {
+      cursor: pointer;
+      border-color: rgba(255, 42, 133, 0.55);
+      background: rgba(255, 42, 133, 0.1);
+    }
+
+    .mission-strip strong {
+      color: var(--cyan);
+    }
+
+    .stage-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stage-jump input {
+      width: 52px;
+      background: #091020;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .canvas-wrap {
       position: relative;
       flex: 1;
-      min-height: 260px;
+      min-height: 220px;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(0, 240, 255, 0.12);
       background: #060a13;
-      box-shadow: 0 0 30px rgba(0, 240, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     canvas {
-      display: block;
       width: 100%;
       height: 100%;
-    }
-
-    .banner-rule {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: 92%;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-align: center;
-      background: rgba(255, 42, 133, 0.18);
-      border: 1px solid var(--magenta);
-      color: #ff9bc6;
-      box-shadow: 0 0 16px rgba(255, 42, 133, 0.3);
-      pointer-events: none;
-      z-index: 4;
-      display: none;
-    }
-
-    .banner-rule.show {
       display: block;
+    }
+
+    .toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(13, 20, 36, 0.96);
+      border: 1px solid var(--magenta);
+      color: #ffd6e8;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 42, 133, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 30;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 9, 18, 0.84);
+      background: rgba(6, 10, 20, 0.86);
       backdrop-filter: blur(4px);
-      display: none;
-      flex-direction: column;
+      display: flex;
       align-items: center;
       justify-content: center;
+      padding: 12px;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .card {
+      max-width: 500px;
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(16, 26, 48, 0.97), rgba(9, 15, 29, 0.99));
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 16px;
+      padding: 16px 18px;
       text-align: center;
-      padding: 20px;
-      gap: 12px;
-      z-index: 10;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.16);
     }
 
-    .overlay.active {
-      display: flex;
-    }
-
-    .overlay h2 {
-      margin: 0;
-      font-size: 24px;
+    .card h1, .card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      letter-spacing: 0.6px;
       color: var(--cyan);
-      text-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
     }
 
-    .overlay p {
-      margin: 0;
-      max-width: 460px;
+    .card p {
+      margin: 4px 0 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: var(--muted);
-      font-size: 14px;
+    }
+
+    .bocoran-box {
+      text-align: left;
+      background: rgba(255, 209, 59, 0.08);
+      border: 1px solid rgba(255, 209, 59, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+    }
+
+    .bocoran-box.is-locked {
+      background: rgba(143, 166, 196, 0.08);
+      border-color: rgba(143, 166, 196, 0.35);
+    }
+
+    .bocoran-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      background: rgba(255, 209, 59, 0.16);
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-bottom: 6px;
+    }
+
+    .bocoran-solution {
+      font-size: 13px;
       line-height: 1.5;
+      color: var(--text);
+      margin: 0 !important;
+    }
+
+    .bocoran-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), #0099ff);
-      color: #04101c;
+      background: linear-gradient(90deg, var(--cyan), #38bdf8);
+      color: #041018;
       border: none;
-      padding: 10px 20px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      margin: 4px;
+      touch-action: manipulation;
     }
 
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      z-index: 5;
-    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.96); }
 
-    .pad-btn {
-      padding: 14px 8px;
-      font-size: 15px;
-      border-radius: 12px;
-      background: var(--bg-panel);
-      border: 1px solid rgba(0, 240, 255, 0.32);
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 4px;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .touch-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+      z-index: 6;
+    }
+
+    .touch-pad {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      width: 64px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(15, 25, 46, 0.94);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
       touch-action: none;
     }
 
-    .pad-btn:active,
-    .pad-btn.pressed {
-      background: rgba(0, 240, 255, 0.22);
-      border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    .touch-btn.jump {
+      width: 104px;
+      background: rgba(255, 42, 133, 0.22);
+      border-color: rgba(255, 42, 133, 0.7);
+      color: #ff85b8;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
     }
 
-    @media (min-width: 768px) {
-      .pad-btn {
-        padding: 11px 8px;
-        font-size: 14px;
+    .touch-btn.active {
+      transform: scale(0.93);
+      background: rgba(0, 240, 255, 0.28);
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+      .touch-controls { display: flex; }
+      #app { padding: 6px; gap: 6px; }
+      .badge { font-size: 11px; padding: 3px 7px; }
+      .mission-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 5px 10px;
+        font-size: 11.5px;
       }
     }
   </style>
@@ -240,524 +410,1499 @@
   <div id="app">
     <div class="hud">
       <div class="hud-group">
-        <span class="badge cyan" id="hud-stage">STAGE 1 / 100</span>
-        <span class="badge gold" id="hud-key">KUNCI: 0/1</span>
-        <span class="badge green" id="hud-lives">NYAWA: 3</span>
-        <span class="badge magenta" id="hud-mode">MODE: NORMAL</span>
+        <span class="badge stage" id="hudStage">STAGE 1 / 100</span>
+        <span class="badge keys" id="hudKeys">KUNCI: 0/0</span>
+        <span class="badge hp" id="hudHp">NYAWA: ♥♥♥</span>
+        <span class="badge cp" id="hudCp">CP: BELUM AKTIF</span>
       </div>
       <div class="hud-group">
-        <button id="btn-bocoran" type="button">🔒 BOCORAN (0/3)</button>
-        <button id="btn-restart" type="button">ULANG STAGE</button>
+        <label class="stage-jump">
+          Ke Stage:
+          <input type="number" id="jumpStageInput" min="1" max="100" value="1" />
+          <button class="btn-mini" id="btnJumpStage" type="button">GO</button>
+        </label>
+        <button class="btn-mini btn-bocoran locked" id="btnBocoran" type="button">🔒 BOCORAN (0/3)</button>
+        <button class="btn-mini" id="btnSound" type="button">🔊 SUARA</button>
+        <button class="btn-mini" id="btnRestartStage" type="button">↻ ULANG (R)</button>
       </div>
     </div>
 
-    <div class="stage-box">
-      <div class="banner-rule" id="rule-banner">⚠️ RULE OVERRIDE AKTIF</div>
-      <canvas id="gameCanvas" width="900" height="520"></canvas>
+    <div class="mission-strip" id="missionStrip">
+      <div id="missionText"><strong>MISI:</strong> Ambil semua kunci emas lalu masuk ke Portal Keluar.</div>
+      <div style="color: var(--muted); font-size: 11px;">A/D atau ◀/▶ • Spasi/W/▲ (2x Jump)</div>
+    </div>
 
-      <div class="overlay" id="overlay">
-        <h2 id="overlay-title">STAGE SELESAI</h2>
-        <p id="overlay-desc">Kunci ditemukan dan portal neon terbuka.</p>
-        <div class="hud-group">
-          <button class="btn-primary" id="overlay-action" type="button">LANJUT</button>
-          <button id="overlay-stage-picker" type="button">STAGE 1</button>
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="900" height="520"></canvas>
+      <div id="toastMsg" class="toast"></div>
+
+      <!-- Hint / Bocoran Overlay -->
+      <div class="overlay hidden" id="hintOverlay">
+        <div class="card">
+          <h2 style="color: var(--gold); text-shadow: 0 0 14px rgba(255,209,59,0.45);">💡 BOCORAN TRIK STAGE</h2>
+          <p id="hintStageSubtitle">Stage 1</p>
+
+          <div class="bocoran-nav">
+            <button class="btn-secondary" id="btnHintPrev" type="button">◀ Stage Lalu</button>
+            <span id="hintStageBadge" style="font-weight: 800; color: var(--cyan); font-size: 13px;">STAGE 1 / 100</span>
+            <button class="btn-secondary" id="btnHintNext" type="button">Stage Depan ▶</button>
+          </div>
+
+          <div class="bocoran-box" id="hintBox">
+            <span class="bocoran-tag" id="hintTwistType">TRIK META-PUZZLE</span>
+            <p class="bocoran-solution" id="hintSolutionText">Penjelasan solusi stage.</p>
+          </div>
+
+          <button class="btn-primary" id="btnJumpToHintStage" type="button">MAIN STAGE INI</button>
+          <button class="btn-secondary" id="btnCloseHint" type="button">TUTUP</button>
+        </div>
+      </div>
+
+      <!-- Stage Mission Modal -->
+      <div class="overlay hidden" id="missionOverlay">
+        <div class="card">
+          <h2 id="modalStageTitle">STAGE 1</h2>
+          <p id="modalStageDesc">Deskripsi misi stage.</p>
+          <button class="btn-primary" id="btnCloseMission" type="button">GAS MAIN</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="card">
+          <h2 style="color: var(--red); text-shadow: 0 0 14px rgba(255,59,92,0.5);">SINYAL TERPUTUS</h2>
+          <p id="gameOverInfo">Kamu bisa melanjutkan langsung dari checkpoint terakhir di stage ini.</p>
+          <p id="gameOverHintStatus" style="color: var(--gold); font-weight: 700; font-size: 12px;"></p>
+          <button class="btn-primary" id="btnContinueCp" type="button">LANJUT DARI CHECKPOINT</button>
+          <button class="btn-secondary" id="btnRetryFromStageStart" type="button">ULANG AWAL STAGE</button>
+        </div>
+      </div>
+
+      <!-- Stage Clear Overlay -->
+      <div class="overlay hidden" id="stageClearOverlay">
+        <div class="card">
+          <h2 style="color: var(--green); text-shadow: 0 0 14px rgba(0,255,157,0.45);">STAGE SELESAI!</h2>
+          <p id="stageClearInfo">Akses data terkunci dan portal berikutnya terbuka.</p>
+          <button class="btn-primary" id="btnNextStage" type="button">STAGE BERIKUTNYA</button>
+        </div>
+      </div>
+
+      <!-- Victory 100 Overlay -->
+      <div class="overlay hidden" id="victoryOverlay">
+        <div class="card">
+          <h2 style="color: var(--gold); text-shadow: 0 0 16px rgba(255,209,59,0.5);">100 STAGE TERTAKLUKKAN!</h2>
+          <p>Luar biasa! Kamu berhasil menuntaskan seluruh 100 stage meta-puzzle CYBER RUNNER: KEY QUEST.</p>
+          <button class="btn-primary" id="btnPlayAgain100" type="button">MAIN LAGI DARI STAGE 1</button>
         </div>
       </div>
     </div>
 
-    <div class="controls">
-      <button class="pad-btn" id="btn-left" type="button">◀ KIRI</button>
-      <button class="pad-btn" id="btn-right" type="button">KANAN ▶</button>
-      <button class="pad-btn" id="btn-up" type="button">▲ NAIK</button>
-      <button class="pad-btn" id="btn-down" type="button">▼ TURUN</button>
+    <div class="touch-controls" id="touchControls">
+      <div class="touch-pad">
+        <button class="touch-btn" id="touchLeft" type="button" aria-label="Kiri">◀</button>
+        <button class="touch-btn" id="touchRight" type="button" aria-label="Kanan">▶</button>
+      </div>
+      <button class="touch-btn jump" id="touchJump" type="button" aria-label="Lompat">LOMPAT 2X</button>
     </div>
   </div>
 
   <script>
     (() => {
+      // Konstanta fisika dan konfigurasi utama game
       const TOTAL_STAGES = 100;
-      const STORAGE_KEY = "jagoan_neon_save_v2";
+      const VIEW_W = 900;
+      const VIEW_H = 520;
+      const GRAVITY = 1520;
+      const MOVE_SPEED = 290;
+      const JUMP_VEL = -585;
+      const DOUBLE_JUMP_VEL = -540;
+      const FAILS_TO_UNLOCK_HINT = 3;
 
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
-      const hudStage = document.getElementById("hud-stage");
-      const hudKey = document.getElementById("hud-key");
-      const hudLives = document.getElementById("hud-lives");
-      const hudMode = document.getElementById("hud-mode");
-      const ruleBanner = document.getElementById("rule-banner");
+      // Referensi elemen HUD & UI
+      const hudStage = document.getElementById("hudStage");
+      const hudKeys = document.getElementById("hudKeys");
+      const hudHp = document.getElementById("hudHp");
+      const hudCp = document.getElementById("hudCp");
+      const btnBocoran = document.getElementById("btnBocoran");
+      const missionStrip = document.getElementById("missionStrip");
+      const missionText = document.getElementById("missionText");
+      const jumpStageInput = document.getElementById("jumpStageInput");
+      const toastMsg = document.getElementById("toastMsg");
 
-      const btnBocoran = document.getElementById("btn-bocoran");
-      const btnRestart = document.getElementById("btn-restart");
+      // Referensi overlay modal
+      const hintOverlay = document.getElementById("hintOverlay");
+      const hintStageSubtitle = document.getElementById("hintStageSubtitle");
+      const hintStageBadge = document.getElementById("hintStageBadge");
+      const hintBox = document.getElementById("hintBox");
+      const hintTwistType = document.getElementById("hintTwistType");
+      const hintSolutionText = document.getElementById("hintSolutionText");
 
-      const overlay = document.getElementById("overlay");
-      const overlayTitle = document.getElementById("overlay-title");
-      const overlayDesc = document.getElementById("overlay-desc");
-      const overlayAction = document.getElementById("overlay-action");
-      const overlayStagePicker = document.getElementById("overlay-stage-picker");
+      const missionOverlay = document.getElementById("missionOverlay");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const stageClearOverlay = document.getElementById("stageClearOverlay");
+      const victoryOverlay = document.getElementById("victoryOverlay");
 
-      const input = { left: false, right: false, up: false, down: false };
+      const modalStageTitle = document.getElementById("modalStageTitle");
+      const modalStageDesc = document.getElementById("modalStageDesc");
+      const gameOverInfo = document.getElementById("gameOverInfo");
+      const gameOverHintStatus = document.getElementById("gameOverHintStatus");
+      const stageClearInfo = document.getElementById("stageClearInfo");
 
-      const saved = (() => {
+      // Menampilkan pesan singkat (toast) pengganti alert()
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toastMsg.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.classList.remove("show");
+        }, 2600);
+      }
+
+      // Synthesizer efek suara menggunakan Web Audio API
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playTone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
+        if (!soundEnabled) return;
         try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch {
-          return {};
-        }
-      })();
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {}
+      }
 
-      const state = {
-        stage: Math.min(TOTAL_STAGES, Math.max(1, saved.stage || 1)),
-        lives: 3,
-        hasKey: false,
-        bocoranUsed: Math.min(3, Math.max(0, saved.bocoranUsed || 0)),
-        bocoranActiveTimer: 0,
-        ruleOverride: false,
-        ruleText: "",
-        fakeKeyTrap: false,
-        gameOver: false,
-        stageCleared: false,
-        player: { x: 70, y: 260, r: 16, speed: 245 },
-        keyObj: { x: 450, y: 150, r: 13, collected: false, fake: false },
-        portal: { x: 800, y: 260, r: 28, open: false },
-        hazards: [],
-        walls: [],
-        lastTime: performance.now()
+      const sfx = {
+        jump: () => playTone(360, 0.12, "triangle", 0.08),
+        doubleJump: () => playTone(560, 0.14, "sine", 0.09),
+        key: () => {
+          playTone(740, 0.09, "sine", 0.09, 0);
+          playTone(990, 0.14, "triangle", 0.09, 0.07);
+        },
+        switchOn: () => {
+          playTone(440, 0.1, "square", 0.05, 0);
+          playTone(660, 0.14, "square", 0.05, 0.08);
+        },
+        cp: () => {
+          playTone(523, 0.09, "sine", 0.08, 0);
+          playTone(659, 0.09, "sine", 0.08, 0.08);
+          playTone(784, 0.15, "sine", 0.08, 0.16);
+        },
+        stomp: () => playTone(210, 0.16, "sawtooth", 0.07),
+        hurt: () => playTone(145, 0.25, "sawtooth", 0.1),
+        win: () => {
+          playTone(587, 0.1, "triangle", 0.09, 0);
+          playTone(784, 0.1, "triangle", 0.09, 0.1);
+          playTone(1046, 0.22, "triangle", 0.1, 0.2);
+        }
       };
 
-      function saveProgress() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            stage: state.stage,
-            bocoranUsed: state.bocoranUsed
-          }));
-        } catch {}
-      }
-
-      function seededRandom(seed) {
-        let s = seed % 2147483647;
-        if (s <= 0) s += 2147483646;
-        return () => {
-          s = (s * 16807) % 2147483647;
-          return (s - 1) / 2147483646;
+      // Generator angka acak deterministik (mulberry32) untuk stage 7..100
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
 
-      function buildStage(stageNum) {
-        const rand = seededRandom(stageNum * 977 + 13);
-        state.hasKey = false;
-        state.stageCleared = false;
-        state.gameOver = false;
-        state.bocoranActiveTimer = 0;
-
-        const isOverrideStage = stageNum % 4 === 0 || stageNum === 2 || stageNum === 3;
-        state.ruleOverride = isOverrideStage;
-        state.fakeKeyTrap = stageNum % 5 === 0;
-
-        if (!isOverrideStage) {
-          state.ruleText = "";
-          ruleBanner.classList.remove("show");
-          hudMode.textContent = "MODE: NORMAL";
-          hudMode.style.color = "var(--magenta)";
-        } else if (stageNum % 8 === 0) {
-          state.ruleText = "⚠️ RULE OVERRIDE: ARAH KIRI/KANAN TERBALIK";
-          ruleBanner.classList.add("show");
-          hudMode.textContent = "MODE: OVERRIDE";
-          hudMode.style.color = "var(--gold)";
-        } else {
-          state.ruleText = "⚠️ RULE OVERRIDE: PORTAL & KUNCI BERGERAK";
-          ruleBanner.classList.add("show");
-          hudMode.textContent = "MODE: TRICK";
-          hudMode.style.color = "var(--gold)";
+      // Stage 1-6 dirancang khusus dengan trik rule-override & UI
+      const HANDCRAFTED_STAGES = {
+        1: {
+          name: "Duri Ilusi",
+          twist: "fake_spikes",
+          twistType: "ATURAN PALSU — DURI AMAN",
+          mission: "Ambil Kunci Emas lalu masuk ke Portal Keluar. Hati-hati dengan duri merah!",
+          solution: "Duri merah di stage ini PALSU (tidak melukaimu) dan Portal Keluar sudah aktif! Langsung saja berjalan menembus duri ke Portal di kanan atas.",
+          spawn: { x: 55, y: 410 },
+          portal: { x: 810, y: 155 },
+          checkpoint: { x: 430, y: 345 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 200, y: 390, w: 150, h: 18 },
+            { x: 390, y: 345, w: 160, h: 18 },
+            { x: 600, y: 280, w: 150, h: 18 },
+            { x: 760, y: 215, w: 130, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [{ x: 565, y: 449, w: 60, h: 16 }],
+          drones: [],
+          keys: [
+            { x: 275, y: 350 },
+            { x: 675, y: 240 }
+          ]
+        },
+        2: {
+          name: "Kunci Pancingan",
+          twist: "portal_open_no_key",
+          twistType: "PORTAL SUDAH TERBUKA",
+          mission: "Ambil 2 Kunci Emas di atas platform tinggi lalu masuk ke Portal.",
+          solution: "2 Kunci Emas hanya pancingan! Portal Keluar di kanan atas SUDAH TERBUKA dari awal—langsung naik lift dan masuk.",
+          spawn: { x: 45, y: 380 },
+          portal: { x: 815, y: 125 },
+          checkpoint: { x: 465, y: 430 },
+          platforms: [
+            { x: 0, y: 435, w: 250, h: 85 },
+            { x: 155, y: 335, w: 95, h: 16 },
+            { x: 45, y: 225, w: 170, h: 18 },
+            { x: 420, y: 435, w: 320, h: 85 },
+            { x: 765, y: 185, w: 130, h: 18 }
+          ],
+          movingPlatforms: [
+            { x: 715, y: 390, w: 85, h: 16, axis: "y", min: 195, max: 410, speed: 95, dir: -1 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [{ x: 555, y: 419, w: 46, h: 16 }],
+          drones: [],
+          keys: [
+            { x: 90, y: 185 },
+            { x: 655, y: 395 }
+          ]
+        },
+        3: {
+          name: "Pintasan HUD Kunci",
+          twist: "click_keys_hud",
+          twistType: "INTERAKSI UI — KLIK KUNCI",
+          mission: "Kumpulkan 3 Kunci Emas untuk membuka Portal Keluar.",
+          solution: "Klik atau ketuk langsung badge 'KUNCI: ...' di panel HUD bagian atas! Semua kunci otomatis terkumpul dan portal terbuka.",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 140 },
+          checkpoint: { x: 455, y: 320 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 160, y: 385, w: 150, h: 18 },
+            { x: 380, y: 320, w: 170, h: 18 },
+            { x: 600, y: 260, w: 140, h: 18 },
+            { x: 770, y: 200, w: 120, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [{ x: 335, y: 449, w: 45, h: 16 }],
+          drones: [
+            { x: 540, y: 432, minX: 400, maxX: 625, speed: 115, dir: -1, alive: true }
+          ],
+          keys: [
+            { x: 235, y: 345 },
+            { x: 465, y: 280 },
+            { x: 670, y: 220 }
+          ]
+        },
+        4: {
+          name: "Arah Terbalik",
+          twist: "reversed_controls",
+          twistType: "KONTROL KIRI-KANAN TERTUKAR",
+          mission: "Ambil Kunci dan menuju Portal Keluar. Rasanya ada yang aneh dengan arah...",
+          solution: "Kontrol Kiri dan Kanan TERTUKAR! Tekan Kanan (▶ / D) untuk ke Kiri, dan tekan Kiri (◀ / A) untuk ke Kanan.",
+          spawn: { x: 40, y: 380 },
+          portal: { x: 825, y: 150 },
+          checkpoint: { x: 440, y: 350 },
+          platforms: [
+            { x: 0, y: 435, w: 190, h: 85 },
+            { x: 355, y: 350, w: 185, h: 18 },
+            { x: 695, y: 295, w: 90, h: 18 },
+            { x: 785, y: 210, w: 115, h: 18 }
+          ],
+          switches: [
+            { id: "s4a", x: 110, y: 421, w: 34, h: 14, targetBridgeId: "b4a" },
+            { id: "s4b", x: 450, y: 336, w: 34, h: 14, targetBridgeId: "b4b" }
+          ],
+          bridges: [
+            { id: "b4a", x: 195, y: 428, w: 155, h: 14, active: false },
+            { id: "b4b", x: 545, y: 342, w: 145, h: 14, active: false }
+          ],
+          spikes: [{ x: 390, y: 334, w: 36, h: 16 }],
+          drones: [],
+          keys: [
+            { x: 125, y: 280 },
+            { x: 495, y: 235 },
+            { x: 740, y: 255 }
+          ]
+        },
+        5: {
+          name: "Mode Siluman (Diam)",
+          twist: "stealth_wait",
+          twistType: "STEALTH WAIT — JANGAN BERGERAK",
+          mission: "Sensor gerak mengunci portal. Coba diam tanpa menyentuh tombol gerak!",
+          solution: "Diam tanpa menekan tombol gerak/lompat selama 3 detik (sampai lingkaran indikator di atas karakter penuh). Kunci & portal otomatis terbuka!",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 120 },
+          checkpoint: { x: 450, y: 300 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 150, y: 375, w: 135, h: 18 },
+            { x: 380, y: 300, w: 155, h: 18 },
+            { x: 590, y: 235, w: 135, h: 18 },
+            { x: 765, y: 180, w: 125, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [{ x: 295, y: 449, w: 48, h: 16 }],
+          drones: [],
+          keys: [
+            { x: 215, y: 335 },
+            { x: 455, y: 260 },
+            { x: 655, y: 195 }
+          ]
+        },
+        6: {
+          name: "Overclock Nyawa 1",
+          twist: "low_hp_power",
+          twistType: "KORBAN NYAWA / SISA 1 HP",
+          mission: "Portal terkunci proteksi penuh. Hanya mode kritis (sisa 1 nyawa) yang membukanya.",
+          solution: "Sengaja sentuh duri atau drone sampai NYAWA tersisa 1 (♥♡♡). Seketika semua kunci dan portal akan terbuka!",
+          spawn: { x: 45, y: 410 },
+          portal: { x: 820, y: 105 },
+          checkpoint: { x: 455, y: 285 },
+          platforms: [
+            { x: 0, y: 465, w: 900, h: 55 },
+            { x: 375, y: 415, w: 210, h: 18 },
+            { x: 390, y: 285, w: 160, h: 18 },
+            { x: 610, y: 215, w: 115, h: 18 },
+            { x: 765, y: 165, w: 125, h: 18 }
+          ],
+          switches: [],
+          bridges: [],
+          spikes: [{ x: 180, y: 449, w: 48, h: 16 }],
+          drones: [{ x: 270, y: 432, minX: 230, maxX: 390, speed: 105, dir: 1, alive: true }],
+          keys: [
+            { x: 470, y: 245 },
+            { x: 665, y: 175 }
+          ]
         }
+      };
 
-        ruleBanner.textContent = state.ruleText;
+      const SECTOR_NAMES = [
+        "Koridor Neon",
+        "Jembatan Data",
+        "Sektor Drone",
+        "Gerbang Sirkuit",
+        "Menara Matriks",
+        "Zona Pulse",
+        "Relai Cahaya",
+        "Kubah Siber"
+      ];
 
-        state.player.x = 75;
-        state.player.y = canvas.height / 2;
+      // Variasi trik meta-puzzle untuk stage prosedural 7..100
+      const PROCEDURAL_TWISTS = [
+        {
+          id: "fake_spikes",
+          tag: "ATURAN PALSU — DURI AMAN",
+          mission: (k) => `Ambil ${k} Kunci atau langsung menuju Portal Keluar. Duri merahnya terlihat seram...`,
+          desc: () => "Duri merah di stage ini PALSU (aman diinjak) dan Portal Keluar sudah bisa dimasuki langsung!"
+        },
+        {
+          id: "portal_open_no_key",
+          tag: "PORTAL SUDAH TERBUKA",
+          mission: (k) => `Kumpulkan ${k} Kunci Emas lalu masuk ke Portal Keluar di kanan atas.`,
+          desc: () => "Kunci-kunci di stage ini cuma pancingan! Portal Keluar sudah aktif sejak awal."
+        },
+        {
+          id: "click_keys_hud",
+          tag: "INTERAKSI UI — KLIK KUNCI",
+          mission: (k) => `Kumpulkan ${k} Kunci Emas untuk membuka Portal Keluar.`,
+          desc: () => "Klik atau ketuk badge 'KUNCI: ...' di HUD bagian atas untuk langsung mengambil semua kunci!"
+        },
+        {
+          id: "click_mission",
+          tag: "INTERAKSI UI — KLIK MISI",
+          mission: () => "Selesaikan misi ini dan masuk ke Portal Keluar.",
+          desc: () => "Klik atau ketuk bar teks MISI di atas arena untuk meretas kunci dan jembatan/portal."
+        },
+        {
+          id: "reversed_controls",
+          tag: "KONTROL KIRI-KANAN TERTUKAR",
+          mission: (k) => `Ambil ${k} Kunci dan capai Portal. Awas arah kontrol terasa aneh!`,
+          desc: () => "Tombol Kiri dan Kanan tertukar! Tekan Kanan untuk ke Kiri, dan Kiri untuk ke Kanan."
+        },
+        {
+          id: "stealth_wait",
+          tag: "STEALTH WAIT — DIAM 3 DETIK",
+          mission: () => "Coba diam tanpa bergerak sejenak dan perhatikan indikator di atas karakter.",
+          desc: () => "Diam tanpa menekan tombol gerak/lompat selama ~3 detik sampai lingkaran penuh untuk membuka portal."
+        },
+        {
+          id: "gravity_flip",
+          tag: "GRAVITASI TERBALIK (LOMPAT 2X)",
+          mission: (k) => `Manfaatkan lompat ganda untuk membalik gravitasi dan meraih ${k} Kunci.`,
+          desc: () => "Saat melompat kedua kali (di udara), gravitasi akan berbalik! Tekan lagi di udara untuk kembali normal."
+        },
+        {
+          id: "device_motion",
+          tag: "GOYANG HP / KETUK ARENA 5X",
+          mission: () => "Kunci tersembunyi di balik getaran! Goyang HP atau ketuk arena 5 kali.",
+          desc: () => "Goyangkan HP (sensor gerak) ATAU ketuk/klik area canvas permainan 5 kali untuk membuka kunci & portal."
+        },
+        {
+          id: "low_hp_power",
+          tag: "KORBAN NYAWA / SISA 1 HP",
+          mission: () => "Portal terkunci proteksi penuh. Hanya mode kritis (sisa 1 nyawa) yang membukanya.",
+          desc: () => "Sengaja sentuh duri atau drone sampai NYAWA tersisa 1 untuk membuka kunci & portal otomatis."
+        }
+      ];
 
-        state.keyObj = {
-          x: 260 + rand() * 380,
-          y: 90 + rand() * (canvas.height - 180),
-          r: 13,
-          collected: false,
-          fake: false
-        };
+      function generateProceduralStage(stageNum) {
+        const rng = mulberry32(stageNum * 7919 + 104729);
+        const sector = SECTOR_NAMES[(stageNum - 7) % SECTOR_NAMES.length];
+        const difficulty = Math.min(1, (stageNum - 7) / 93);
+        const twistDef = PROCEDURAL_TWISTS[(stageNum - 7) % PROCEDURAL_TWISTS.length];
 
-        state.portal = {
-          x: canvas.width - 95,
-          y: 110 + rand() * (canvas.height - 220),
-          r: 28,
-          open: false
-        };
+        const platforms = [
+          { x: 0, y: 468, w: 235, h: 52 },
+          { x: 665, y: 468, w: 235, h: 52 }
+        ];
 
-        state.walls = [];
-        const wallCount = Math.min(5, 1 + Math.floor(stageNum / 18));
-        for (let i = 0; i < wallCount; i++) {
-          const wx = 210 + i * 135;
-          const wy = i % 2 === 0 ? 50 : canvas.height - 190;
-          state.walls.push({
-            x: wx,
-            y: wy,
-            w: 22,
-            h: 135
+        const stepSpecs = [
+          { xMin: 180, xMax: 275, yMin: 375, yMax: 425, w: 125 },
+          { xMin: 345, xMax: 455, yMin: 300, yMax: 360, w: 145 },
+          { xMin: 520, xMax: 635, yMin: 225, yMax: 295, w: 130 },
+          { xMin: 715, xMax: 775, yMin: 160, yMax: 215, w: 135 }
+        ];
+
+        let prevY = 468;
+        stepSpecs.forEach((spec) => {
+          const px = Math.round(spec.xMin + rng() * (spec.xMax - spec.xMin));
+          let py = Math.round(spec.yMin + rng() * (spec.yMax - spec.yMin));
+          if (prevY - py > 115) py = prevY - 110;
+          platforms.push({ x: px, y: py, w: spec.w, h: 18 });
+          prevY = py;
+        });
+
+        const topPlat = platforms[platforms.length - 1];
+        const midPlat = platforms[2];
+        const cpPlat = platforms[3];
+
+        const movingPlatforms = [];
+        if (stageNum % 2 === 1 || rng() > 0.45) {
+          movingPlatforms.push({
+            x: 265,
+            y: 350,
+            w: 85,
+            h: 16,
+            axis: stageNum % 3 === 0 ? "x" : "y",
+            min: 225,
+            max: stageNum % 3 === 0 ? 375 : 425,
+            speed: Math.round(80 + difficulty * 75),
+            dir: 1
           });
         }
 
-        state.hazards = [];
-        const hazardCount = Math.min(12, 2 + Math.floor(stageNum / 9));
-        for (let i = 0; i < hazardCount; i++) {
-          const horizontal = i % 2 === 0;
-          const speed = (95 + stageNum * 2.2) * (rand() > 0.5 ? 1 : -1);
-          state.hazards.push({
-            x: 190 + ((i * 73) % 520),
-            y: 80 + ((i * 61) % 360),
-            r: 13,
-            vx: horizontal ? speed : 0,
-            vy: horizontal ? 0 : speed
+        const switches = [];
+        const bridges = [];
+        if (stageNum % 2 === 0) {
+          const swPlat = platforms[1];
+          const swId = `sw_${stageNum}`;
+          const brId = `br_${stageNum}`;
+          switches.push({
+            id: swId,
+            x: Math.round(swPlat.x + swPlat.w * 0.4),
+            y: swPlat.y - 14,
+            w: 34,
+            h: 14,
+            targetBridgeId: brId
+          });
+          bridges.push({
+            id: brId,
+            x: Math.round(cpPlat.x + cpPlat.w),
+            y: cpPlat.y + 4,
+            w: 95,
+            h: 14,
+            active: false
           });
         }
 
-        hideOverlay();
-        updateHud();
-        saveProgress();
-      }
-
-      function updateHud() {
-        hudStage.textContent = `STAGE ${state.stage} / ${TOTAL_STAGES}`;
-        hudKey.textContent = `KUNCI: ${state.hasKey ? 1 : 0}/1`;
-        hudLives.textContent = `NYAWA: ${state.lives}`;
-        const remaining = 3 - state.bocoranUsed;
-        btnBocoran.textContent = state.bocoranActiveTimer > 0
-          ? `🔓 BOCORAN AKTIF (${Math.ceil(state.bocoranActiveTimer)}s)`
-          : `🔒 BOCORAN (${state.bocoranUsed}/3)`;
-      }
-
-      function showOverlay(title, desc, actionText, nextActionFn) {
-        overlayTitle.textContent = title;
-        overlayDesc.textContent = desc;
-        overlayAction.textContent = actionText;
-        overlayAction.onclick = nextActionFn;
-        overlay.classList.add("active");
-      }
-
-      function hideOverlay() {
-        overlay.classList.remove("active");
-      }
-
-      function triggerBocoran() {
-        if (state.bocoranActiveTimer > 0) return;
-        if (state.bocoranUsed >= 3) {
-          showOverlay(
-            "BOCORAN HABIS",
-            "Jatah 3x bocoran sudah terpakai. Perhatikan pola gerak drone/laser lalu ambil kunci emas sebelum masuk ke portal.",
-            "TUTUP",
-            hideOverlay
-          );
-          return;
+        const spikes = [];
+        if (stageNum >= 8 && (rng() > 0.35 || twistDef.id === "low_hp_power" || twistDef.id === "fake_spikes")) {
+          spikes.push({
+            x: Math.round(midPlat.x + midPlat.w * 0.55),
+            y: midPlat.y - 16,
+            w: 36,
+            h: 16
+          });
         }
-        state.bocoranUsed += 1;
-        state.bocoranActiveTimer = 6.0;
-        updateHud();
-        saveProgress();
-        showOverlay(
-          `BOCORAN STAGE ${state.stage} (${state.bocoranUsed}/3)`,
-          state.ruleOverride
-            ? `Awas: Stage ini memakai ${state.ruleText}. Jalur aman menuju kunci dan portal ditandai garis putus-putus emas selama 6 detik.`
-            : "Ambil kunci emas (tanda kunci di arena) lalu menuju portal hijau/sian di sisi kanan. Garis jalur aktif selama 6 detik.",
-          "GAS MAIN",
-          hideOverlay
-        );
+
+        const drones = [];
+        const droneCount = stageNum < 15 ? 1 : stageNum < 45 ? 2 : 3;
+        const droneSpeedBase = Math.round(85 + difficulty * 95);
+        for (let d = 0; d < droneCount; d++) {
+          const targetPlat = platforms[1 + (d % (platforms.length - 2))];
+          const minX = targetPlat.x + 8;
+          const maxX = Math.max(minX + 30, targetPlat.x + targetPlat.w - 36);
+          drones.push({
+            x: Math.round((minX + maxX) / 2),
+            y: targetPlat.y - 32,
+            minX,
+            maxX,
+            speed: droneSpeedBase + d * 12,
+            dir: d % 2 === 0 ? 1 : -1,
+            alive: true
+          });
+        }
+
+        const keyCount = stageNum >= 25 ? 4 : 3;
+        const keys = [];
+        const candidatePlats = [platforms[1], platforms[2], platforms[3], topPlat];
+        for (let k = 0; k < keyCount; k++) {
+          const p = candidatePlats[k % candidatePlats.length];
+          keys.push({ x: Math.round(p.x + p.w * 0.5), y: p.y - 38 });
+        }
+
+        return {
+          name: `${sector} #${stageNum}`,
+          twist: twistDef.id,
+          twistType: twistDef.tag,
+          mission: twistDef.mission(keyCount),
+          solution: twistDef.desc(keyCount),
+          spawn: { x: 45, y: 410 },
+          portal: {
+            x: Math.min(VIEW_W - 75, topPlat.x + topPlat.w - 52),
+            y: topPlat.y - 62
+          },
+          checkpoint: {
+            x: Math.round(cpPlat.x + cpPlat.w * 0.45),
+            y: cpPlat.y
+          },
+          platforms,
+          movingPlatforms,
+          switches,
+          bridges,
+          spikes,
+          drones,
+          keys
+        };
       }
 
-      function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
-        const nearestX = Math.max(rx, Math.min(cx, rx + rw));
-        const nearestY = Math.max(ry, Math.min(cy, ry + rh));
-        const dx = cx - nearestX;
-        const dy = cy - nearestY;
-        return dx * dx + dy * dy < cr * cr;
+      function getStageBlueprint(stageNum) {
+        if (HANDCRAFTED_STAGES[stageNum]) {
+          return JSON.parse(JSON.stringify(HANDCRAFTED_STAGES[stageNum]));
+        }
+        return generateProceduralStage(stageNum);
       }
 
-      function dist(a, b) {
-        return Math.hypot(a.x - b.x, a.y - b.y);
+      // State utama permainan — menyimpan jumlah gagal per stage untuk membuka BOCORAN
+      const state = {
+        mode: "playing",
+        stageNum: 1,
+        hintStageNum: 1,
+        stageFails: {},
+        hp: 3,
+        maxHp: 3,
+        checkpointReached: false,
+        checkpointPos: { x: 55, y: 410 },
+        currentStage: null,
+        gravitySign: 1,
+        stillTimer: 0,
+        canvasTapCount: 0,
+        metaUnlocked: false,
+        player: {
+          x: 55,
+          y: 410,
+          w: 28,
+          h: 36,
+          vx: 0,
+          vy: 0,
+          onGround: false,
+          jumpsLeft: 2,
+          facing: 1,
+          invuln: 0,
+          squashX: 1,
+          squashY: 1,
+          trail: []
+        },
+        particles: [],
+        time: 0
+      };
+
+      const input = { left: false, right: false, jumpPressed: false };
+
+      function getStageFails(stageNum) {
+        return state.stageFails[stageNum] || 0;
       }
 
-      function handleHit() {
-        state.lives -= 1;
-        updateHud();
-        if (state.lives <= 0) {
-          state.gameOver = true;
-          showOverlay(
-            "NYAWA HABIS",
-            `Kamu terhenti di Stage ${state.stage}. Ulang dari Stage ${state.stage} untuk mencoba kembali.`,
-            "COBA LAGI STAGE INI",
-            () => {
-              state.lives = 3;
-              buildStage(state.stage);
-            }
-          );
+      function updateBocoranButton() {
+        const fails = getStageFails(state.stageNum);
+        if (fails >= FAILS_TO_UNLOCK_HINT) {
+          btnBocoran.textContent = "💡 BOCORAN TERBUKA";
+          btnBocoran.classList.remove("locked");
+          btnBocoran.classList.add("unlocked");
         } else {
-          state.player.x = 75;
-          state.player.y = canvas.height / 2;
+          btnBocoran.textContent = `🔒 BOCORAN (${fails}/${FAILS_TO_UNLOCK_HINT})`;
+          btnBocoran.classList.add("locked");
+          btnBocoran.classList.remove("unlocked");
         }
       }
 
-      function update(dt) {
-        if (overlay.classList.contains("active") || state.gameOver || state.stageCleared) {
+      function spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 60 + Math.random() * 170;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65,
+            color,
+            size: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      function hideAllOverlays() {
+        hintOverlay.classList.add("hidden");
+        missionOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        stageClearOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
+      }
+
+      function resetPlayerTo(x, y) {
+        state.player.x = x;
+        state.player.y = y;
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.player.onGround = false;
+        state.player.jumpsLeft = 2;
+        state.player.invuln = 0.7;
+        state.player.squashX = 1;
+        state.player.squashY = 1;
+        state.player.trail = [];
+        state.gravitySign = 1;
+        state.stillTimer = 0;
+      }
+
+      function unlockAllKeysAndBridges(reasonText = "") {
+        const st = state.currentStage;
+        if (!st) return;
+        st.keys.forEach(k => { k.collected = true; });
+        st.bridges.forEach(b => { b.active = true; });
+        state.metaUnlocked = true;
+        sfx.key();
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, "#ffd13b", 18);
+        if (reasonText) {
+          missionText.innerHTML = `<strong>STAGE ${state.stageNum} — ${st.name}:</strong> ${reasonText}`;
+        }
+        updateHUD();
+      }
+
+      function loadStage(stageNum, showMissionModal = false) {
+        state.stageNum = Math.max(1, Math.min(TOTAL_STAGES, stageNum));
+        state.hintStageNum = state.stageNum;
+        const bp = getStageBlueprint(state.stageNum);
+        bp.movingPlatforms = bp.movingPlatforms || [];
+        bp.switches = bp.switches || [];
+        bp.bridges = bp.bridges || [];
+        bp.spikes = bp.spikes || [];
+        bp.drones = bp.drones || [];
+        bp.keys = (bp.keys || []).map((k, idx) => ({ ...k, id: idx, collected: false, bob: idx * 1.1 }));
+
+        state.currentStage = bp;
+        state.hp = state.maxHp;
+        state.checkpointReached = false;
+        state.checkpointPos = { x: bp.spawn.x, y: bp.spawn.y };
+        state.particles = [];
+        state.canvasTapCount = 0;
+        state.metaUnlocked = false;
+
+        resetPlayerTo(bp.spawn.x, bp.spawn.y);
+        jumpStageInput.value = state.stageNum;
+        missionText.innerHTML = `<strong>STAGE ${state.stageNum} — ${bp.name}:</strong> ${bp.mission}`;
+
+        hudKeys.classList.toggle("meta-clickable", bp.twist === "click_keys_hud");
+        missionStrip.classList.toggle("meta-clickable", bp.twist === "click_mission");
+
+        updateHUD();
+        updateBocoranButton();
+
+        hideAllOverlays();
+        if (showMissionModal) {
+          state.mode = "mission";
+          modalStageTitle.textContent = `STAGE ${state.stageNum}: ${bp.name.toUpperCase()}`;
+          modalStageDesc.textContent = bp.mission;
+          missionOverlay.classList.remove("hidden");
+        } else {
+          state.mode = "playing";
+        }
+      }
+
+      function respawnFromCheckpoint() {
+        const st = state.currentStage;
+        state.hp = state.maxHp;
+        st.drones.forEach(d => { d.alive = true; });
+        resetPlayerTo(state.checkpointPos.x, state.checkpointPos.y - 8);
+        updateHUD();
+        hideAllOverlays();
+        state.mode = "playing";
+      }
+
+      function updateHUD() {
+        const st = state.currentStage;
+        const totalKeys = st ? st.keys.length : 0;
+        const collectedKeys = st ? st.keys.filter(k => k.collected).length : 0;
+
+        hudStage.textContent = `STAGE ${state.stageNum} / ${TOTAL_STAGES}`;
+        hudKeys.textContent = `KUNCI: ${collectedKeys}/${totalKeys}`;
+        const hearts = "♥".repeat(Math.max(0, state.hp)) + "♡".repeat(Math.max(0, state.maxHp - state.hp));
+        hudHp.textContent = `NYAWA: ${hearts}`;
+        hudCp.textContent = state.checkpointReached ? "CP: AKTIF ✓" : "CP: BELUM AKTIF";
+      }
+
+      let lastJumpTime = 0;
+
+      function triggerJump() {
+        if (state.mode !== "playing") return;
+        const now = performance.now();
+        if (now - lastJumpTime < 110) return;
+        lastJumpTime = now;
+
+        const st = state.currentStage;
+        const p = state.player;
+
+        if (st && st.twist === "gravity_flip" && !p.onGround) {
+          state.gravitySign *= -1;
+          p.vy = state.gravitySign * 220;
+          p.squashX = 0.78;
+          p.squashY = 1.24;
+          spawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#b84dff", 10);
+          sfx.doubleJump();
           return;
         }
 
-        if (state.bocoranActiveTimer > 0) {
-          state.bocoranActiveTimer = Math.max(0, state.bocoranActiveTimer - dt);
-          updateHud();
+        if (p.jumpsLeft > 0) {
+          const isFirst = p.jumpsLeft === 2;
+          p.vy = (isFirst ? JUMP_VEL : DOUBLE_JUMP_VEL) * state.gravitySign;
+          p.onGround = false;
+          p.jumpsLeft -= 1;
+          p.squashX = 0.78;
+          p.squashY = 1.24;
+          spawnParticles(p.x + p.w / 2, p.y + (state.gravitySign > 0 ? p.h : 0), isFirst ? "#00f0ff" : "#ff2a85", 8);
+          if (isFirst) sfx.jump();
+          else sfx.doubleJump();
+        }
+      }
+
+      function damagePlayer() {
+        const p = state.player;
+        const st = state.currentStage;
+        if (p.invuln > 0 || state.mode !== "playing") return;
+
+        state.hp -= 1;
+        p.invuln = 1.1;
+        p.vy = -340 * state.gravitySign;
+        p.squashX = 1.25;
+        p.squashY = 0.75;
+        sfx.hurt();
+        spawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#ff3b5c", 16);
+
+        if (st && st.twist === "low_hp_power" && state.hp === 1 && !state.metaUnlocked) {
+          unlockAllKeysAndBridges("Mode Nyawa 1 aktif! Kunci & Portal terbuka.");
+          return;
         }
 
-        const invertX = state.ruleOverride && state.stage % 8 === 0;
-        let moveX = 0;
-        let moveY = 0;
+        updateHUD();
 
-        if (input.left) moveX -= invertX ? -1 : 1;
-        if (input.right) moveX += invertX ? -1 : 1;
-        if (input.up) moveY -= 1;
-        if (input.down) moveY += 1;
+        if (state.hp <= 0) {
+          state.mode = "gameover";
+          state.stageFails[state.stageNum] = getStageFails(state.stageNum) + 1;
+          const fails = state.stageFails[state.stageNum];
+          updateBocoranButton();
 
-        if (moveX !== 0 && moveY !== 0) {
-          const inv = 1 / Math.SQRT2;
-          moveX *= inv;
-          moveY *= inv;
-        }
+          gameOverInfo.textContent = state.checkpointReached
+            ? `Kamu gagal di Stage ${state.stageNum}, tapi Checkpoint sudah aktif!`
+            : `Kamu gagal di Stage ${state.stageNum}. Coba perhatikan trik di sekitar ruangan.`;
 
-        const nextX = Math.max(
-          state.player.r + 6,
-          Math.min(canvas.width - state.player.r - 6, state.player.x + moveX * state.player.speed * dt)
-        );
-        const nextY = Math.max(
-          state.player.r + 6,
-          Math.min(canvas.height - state.player.r - 6, state.player.y + moveY * state.player.speed * dt)
-        );
-
-        const blockedX = state.walls.some(w => circleRectCollide(nextX, state.player.y, state.player.r, w.x, w.y, w.w, w.h));
-        const blockedY = state.walls.some(w => circleRectCollide(state.player.x, nextY, state.player.r, w.x, w.y, w.w, w.h));
-
-        if (!blockedX) state.player.x = nextX;
-        if (!blockedY) state.player.y = nextY;
-
-        if (state.ruleOverride && state.stage % 8 !== 0 && !state.keyObj.collected) {
-          state.keyObj.x += Math.cos(performance.now() * 0.002 + state.stage) * 35 * dt;
-          state.keyObj.y += Math.sin(performance.now() * 0.0025 + state.stage) * 35 * dt;
-          state.keyObj.x = Math.max(150, Math.min(canvas.width - 170, state.keyObj.x));
-          state.keyObj.y = Math.max(70, Math.min(canvas.height - 70, state.keyObj.y));
-        }
-
-        for (const h of state.hazards) {
-          h.x += h.vx * dt;
-          h.y += h.vy * dt;
-
-          if (h.x < h.r + 12 || h.x > canvas.width - h.r - 12) {
-            h.vx *= -1;
-            h.x = Math.max(h.r + 12, Math.min(canvas.width - h.r - 12, h.x));
-          }
-          if (h.y < h.r + 12 || h.y > canvas.height - h.r - 12) {
-            h.vy *= -1;
-            h.y = Math.max(h.r + 12, Math.min(canvas.height - h.r - 12, h.y));
-          }
-
-          if (dist(state.player, h) < state.player.r + h.r - 2) {
-            handleHit();
-            return;
-          }
-        }
-
-        if (!state.keyObj.collected && dist(state.player, state.keyObj) < state.player.r + state.keyObj.r) {
-          state.keyObj.collected = true;
-          state.hasKey = true;
-          state.portal.open = true;
-          updateHud();
-        }
-
-        if (state.portal.open && dist(state.player, state.portal) < state.player.r + state.portal.r - 4) {
-          state.stageCleared = true;
-          if (state.stage >= TOTAL_STAGES) {
-            showOverlay(
-              "SELAMAT! 100 STAGE TUNTAS",
-              "Semua 100 stage CYBER RUNNER: KEY QUEST berhasil diselesaikan!",
-              "MAIN LAGI DARI STAGE 1",
-              () => {
-                state.stage = 1;
-                state.lives = 3;
-                buildStage(1);
-              }
-            );
+          if (fails >= FAILS_TO_UNLOCK_HINT) {
+            gameOverHintStatus.textContent = `💡 BOCORAN Stage ${state.stageNum} SUDAH TERBUKA (${fails}/${FAILS_TO_UNLOCK_HINT})!`;
           } else {
-            showOverlay(
-              `STAGE ${state.stage} SELESAI`,
-              `Kunci berhasil diamankan. Lanjut ke Stage ${state.stage + 1}?`,
-              `LANJUT STAGE ${state.stage + 1}`,
-              () => {
-                state.stage += 1;
-                buildStage(state.stage);
-              }
-            );
+            const left = FAILS_TO_UNLOCK_HINT - fails;
+            gameOverHintStatus.textContent = `🔒 Bocoran terbuka dalam ${left}x gagal lagi (${fails}/${FAILS_TO_UNLOCK_HINT}).`;
           }
+
+          gameOverOverlay.classList.remove("hidden");
         }
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function isPortalUnlocked(st) {
+        if (!st) return false;
+        if (state.metaUnlocked) return true;
+        if (st.twist === "fake_spikes" || st.twist === "portal_open_no_key") return true;
+        return st.keys.every(k => k.collected);
+      }
+
+      function stepPhysics(dt) {
+        if (state.mode !== "playing") return;
+        const st = state.currentStage;
+        const p = state.player;
+
+        state.time += dt;
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+
+        p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
+        p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+
+        let moveDir = 0;
+        if (input.left) moveDir -= 1;
+        if (input.right) moveDir += 1;
+        if (st.twist === "reversed_controls") moveDir *= -1;
+
+        if (st.twist === "stealth_wait" && !state.metaUnlocked) {
+          if (moveDir === 0 && p.onGround) {
+            state.stillTimer += dt;
+            if (state.stillTimer >= 3.0) {
+              unlockAllKeysAndBridges("Diam 3 detik berhasil! Kunci & Portal terbuka.");
+            }
+          } else {
+            state.stillTimer = Math.max(0, state.stillTimer - dt * 1.5);
+          }
+        }
+
+        p.vx = moveDir * MOVE_SPEED;
+        if (moveDir !== 0) p.facing = moveDir;
+
+        for (const mp of st.movingPlatforms) {
+          const prevX = mp.x;
+          const prevY = mp.y;
+          if (mp.axis === "x") {
+            mp.x += mp.dir * mp.speed * dt;
+            if (mp.x <= mp.min) { mp.x = mp.min; mp.dir = 1; }
+            if (mp.x + mp.w >= mp.max) { mp.x = mp.max - mp.w; mp.dir = -1; }
+          } else {
+            mp.y += mp.dir * mp.speed * dt;
+            if (mp.y <= mp.min) { mp.y = mp.min; mp.dir = 1; }
+            if (mp.y + mp.h >= mp.max) { mp.y = mp.max - mp.h; mp.dir = -1; }
+          }
+          mp.dx = mp.x - prevX;
+          mp.dy = mp.y - prevY;
+        }
+
+        p.x += p.vx * dt;
+        if (p.x < 0) p.x = 0;
+        if (p.x + p.w > VIEW_W) p.x = VIEW_W - p.w;
+
+        const activeSolids = [
+          ...st.platforms,
+          ...st.movingPlatforms,
+          ...st.bridges.filter(b => b.active)
+        ];
+
+        for (const plat of activeSolids) {
+          if (rectsOverlap(p, plat)) {
+            if (p.vx > 0) p.x = plat.x - p.w;
+            else if (p.vx < 0) p.x = plat.x + plat.w;
+          }
+        }
+
+        const wasOnGround = p.onGround;
+        p.vy += GRAVITY * state.gravitySign * dt;
+        p.y += p.vy * dt;
+        p.onGround = false;
+
+        for (const plat of activeSolids) {
+          if (rectsOverlap(p, plat)) {
+            if (state.gravitySign > 0) {
+              if (p.vy > 0) {
+                p.y = plat.y - p.h;
+                if (!wasOnGround && p.vy > 180) {
+                  p.squashX = 1.2;
+                  p.squashY = 0.8;
+                }
+                p.vy = 0;
+                p.onGround = true;
+                p.jumpsLeft = 2;
+                if (plat.dx) p.x += plat.dx;
+                if (plat.dy) p.y += plat.dy;
+              } else if (p.vy < 0) {
+                p.y = plat.y + plat.h;
+                p.vy = 0;
+              }
+            } else {
+              if (p.vy < 0) {
+                p.y = plat.y + plat.h;
+                p.vy = 0;
+                p.onGround = true;
+                p.jumpsLeft = 2;
+              } else if (p.vy > 0) {
+                p.y = plat.y - p.h;
+                p.vy = 0;
+              }
+            }
+          }
+        }
+
+        if (p.y > VIEW_H + 40 || p.y < -60) {
+          damagePlayer();
+          if (state.mode === "playing" && state.hp > 0) {
+            resetPlayerTo(state.checkpointPos.x, state.checkpointPos.y - 8);
+          }
+          return;
+        }
+
+        if (Math.abs(p.vx) > 20 || !p.onGround) {
+          p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, alpha: 0.45 });
+          if (p.trail.length > 7) p.trail.shift();
+        }
+        p.trail.forEach(t => { t.alpha -= dt * 1.8; });
+        p.trail = p.trail.filter(t => t.alpha > 0);
+
+        if (st.checkpoint && !state.checkpointReached) {
+          const cpBox = { x: st.checkpoint.x - 16, y: st.checkpoint.y - 44, w: 32, h: 44 };
+          if (rectsOverlap(p, cpBox)) {
+            state.checkpointReached = true;
+            state.checkpointPos = { x: st.checkpoint.x - p.w / 2, y: st.checkpoint.y - p.h - 2 };
+            sfx.cp();
+            spawnParticles(st.checkpoint.x, st.checkpoint.y - 24, "#00ff9d", 14);
+            updateHUD();
+          }
+        }
+
+        for (const sw of st.switches) {
+          if (rectsOverlap(p, sw)) {
+            const br = st.bridges.find(b => b.id === sw.targetBridgeId);
+            if (br && !br.active) {
+              br.active = true;
+              sfx.switchOn();
+              spawnParticles(sw.x + sw.w / 2, sw.y, "#ff2a85", 14);
+              spawnParticles(br.x + br.w / 2, br.y, "#00ff9d", 16);
+            }
+          }
+        }
+
+        for (const k of st.keys) {
+          if (!k.collected) {
+            const kBox = { x: k.x - 14, y: k.y - 14, w: 28, h: 28 };
+            if (rectsOverlap(p, kBox)) {
+              k.collected = true;
+              sfx.key();
+              spawnParticles(k.x, k.y, "#ffd13b", 12);
+              updateHUD();
+            }
+          }
+        }
+
+        if (st.twist !== "fake_spikes") {
+          for (const sp of st.spikes) {
+            const hitBox = { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 };
+            if (rectsOverlap(p, hitBox)) {
+              damagePlayer();
+              return;
+            }
+          }
+        }
+
+        for (const dr of st.drones) {
+          if (!dr.alive) continue;
+          dr.x += dr.dir * dr.speed * dt;
+          if (dr.x <= dr.minX) { dr.x = dr.minX; dr.dir = 1; }
+          if (dr.x + 28 >= dr.maxX) { dr.x = dr.maxX - 28; dr.dir = -1; }
+
+          const dBox = { x: dr.x, y: dr.y, w: 28, h: 24 };
+          if (rectsOverlap(p, dBox)) {
+            const playerBottom = p.y + p.h;
+            const isStomp = p.vy > 0 && playerBottom - p.vy * dt <= dr.y + 11;
+            if (isStomp) {
+              dr.alive = false;
+              p.vy = -410;
+              p.jumpsLeft = 1;
+              sfx.stomp();
+              spawnParticles(dr.x + 14, dr.y + 12, "#ff7b93", 15);
+            } else {
+              damagePlayer();
+              return;
+            }
+          }
+        }
+
+        if (isPortalUnlocked(st) && st.portal) {
+          const portalBox = { x: st.portal.x - 18, y: st.portal.y - 26, w: 36, h: 52 };
+          if (rectsOverlap(p, portalBox)) {
+            sfx.win();
+            spawnParticles(st.portal.x, st.portal.y, "#00ff9d", 24);
+            if (state.stageNum >= TOTAL_STAGES) {
+              state.mode = "victory";
+              victoryOverlay.classList.remove("hidden");
+            } else {
+              state.mode = "stageclear";
+              stageClearInfo.textContent = `Stage ${state.stageNum} (${st.name}) tuntas! Siap lanjut ke Stage ${state.stageNum + 1}?`;
+              stageClearOverlay.classList.remove("hidden");
+            }
+          }
+        }
+
+        for (const pt of state.particles) {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+        }
+        state.particles = state.particles.filter(pt => pt.life > 0);
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+        ctx.fillStyle = "#070c18";
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
         ctx.strokeStyle = "rgba(0, 240, 255, 0.06)";
         ctx.lineWidth = 1;
-        for (let gx = 0; gx < canvas.width; gx += 40) {
+        for (let gx = 0; gx <= VIEW_W; gx += 40) {
           ctx.beginPath();
           ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, canvas.height);
+          ctx.lineTo(gx, VIEW_H);
           ctx.stroke();
         }
-        for (let gy = 0; gy < canvas.height; gy += 40) {
+        for (let gy = 0; gy <= VIEW_H; gy += 40) {
           ctx.beginPath();
           ctx.moveTo(0, gy);
-          ctx.lineTo(canvas.width, gy);
+          ctx.lineTo(VIEW_W, gy);
           ctx.stroke();
         }
 
-        for (const w of state.walls) {
-          ctx.fillStyle = "rgba(184, 77, 255, 0.22)";
+        const st = state.currentStage;
+        if (!st) return;
+
+        for (const plat of st.platforms) {
+          ctx.fillStyle = "#16294a";
+          ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+          ctx.fillStyle = "#00f0ff";
+          ctx.fillRect(plat.x, plat.y, plat.w, 3);
+        }
+
+        for (const mp of st.movingPlatforms) {
+          ctx.fillStyle = "#2b194c";
+          ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
           ctx.strokeStyle = "#b84dff";
-          ctx.lineWidth = 2;
-          ctx.fillRect(w.x, w.y, w.w, w.h);
-          ctx.strokeRect(w.x, w.y, w.w, w.h);
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(mp.x, mp.y, mp.w, mp.h);
         }
 
-        if (state.bocoranActiveTimer > 0) {
-          ctx.save();
-          ctx.setLineDash([8, 6]);
-          ctx.strokeStyle = "#ffd13b";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(state.player.x, state.player.y);
-          if (!state.keyObj.collected) {
-            ctx.lineTo(state.keyObj.x, state.keyObj.y);
+        for (const br of st.bridges) {
+          if (br.active) {
+            ctx.fillStyle = "rgba(0, 255, 157, 0.3)";
+            ctx.fillRect(br.x, br.y, br.w, br.h);
+            ctx.fillStyle = "#00ff9d";
+            ctx.fillRect(br.x, br.y, br.w, 3);
+          } else {
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "rgba(0, 255, 157, 0.4)";
+            ctx.strokeRect(br.x, br.y, br.w, br.h);
+            ctx.restore();
           }
-          ctx.lineTo(state.portal.x, state.portal.y);
-          ctx.stroke();
-          ctx.restore();
         }
 
-        if (!state.keyObj.collected) {
-          ctx.save();
+        for (const sw of st.switches) {
+          const br = st.bridges.find(b => b.id === sw.targetBridgeId);
+          const isOn = br && br.active;
+          ctx.fillStyle = isOn ? "#00ff9d" : "#ff2a85";
+          ctx.fillRect(sw.x, sw.y + (isOn ? 5 : 0), sw.w, sw.h - (isOn ? 5 : 0));
+        }
+
+        for (const sp of st.spikes) {
+          const count = Math.max(2, Math.floor(sp.w / 12));
+          const step = sp.w / count;
+          ctx.fillStyle = st.twist === "fake_spikes" ? "rgba(255, 59, 92, 0.72)" : "#ff3b5c";
+          for (let i = 0; i < count; i++) {
+            const tx = sp.x + i * step;
+            ctx.beginPath();
+            ctx.moveTo(tx, sp.y + sp.h);
+            ctx.lineTo(tx + step / 2, sp.y);
+            ctx.lineTo(tx + step, sp.y + sp.h);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        if (st.checkpoint) {
+          const cp = st.checkpoint;
+          ctx.strokeStyle = state.checkpointReached ? "#00ff9d" : "#94a3b8";
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(state.keyObj.x, state.keyObj.y, state.keyObj.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 209, 59, 0.22)";
-          ctx.fill();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = "#ffd13b";
+          ctx.moveTo(cp.x, cp.y);
+          ctx.lineTo(cp.x, cp.y - 42);
           ctx.stroke();
 
+          ctx.fillStyle = state.checkpointReached ? "#00ff9d" : "#ff2a85";
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y - 42);
+          ctx.lineTo(cp.x + 22, cp.y - 35);
+          ctx.lineTo(cp.x, cp.y - 28);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        for (const k of st.keys) {
+          if (k.collected) continue;
+          const bobY = k.y + Math.sin(state.time * 4 + k.bob) * 4;
+          ctx.save();
+          ctx.translate(k.x, bobY);
           ctx.fillStyle = "#ffd13b";
-          ctx.font = "bold 14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("🔑", state.keyObj.x, state.keyObj.y + 1);
+          ctx.beginPath();
+          ctx.arc(0, 0, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(6, -2, 9, 4);
+          ctx.fillRect(11, 2, 3, 4);
           ctx.restore();
         }
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(state.portal.x, state.portal.y, state.portal.r, 0, Math.PI * 2);
-        ctx.fillStyle = state.portal.open ? "rgba(0, 255, 157, 0.22)" : "rgba(143, 166, 196, 0.12)";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = state.portal.open ? "#00ff9d" : "#8fa6c4";
-        ctx.stroke();
-
-        ctx.fillStyle = state.portal.open ? "#00ff9d" : "#8fa6c4";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(state.portal.open ? "EXIT" : "LOCK", state.portal.x, state.portal.y);
-        ctx.restore();
-
-        for (const h of state.hazards) {
+        if (st.portal) {
+          const unlocked = isPortalUnlocked(st);
+          const px = st.portal.x;
+          const py = st.portal.y;
           ctx.save();
+          ctx.strokeStyle = unlocked ? "#00ff9d" : "#94a3b8";
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
-          ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 59, 92, 0.28)";
+          ctx.ellipse(px, py, 16, 26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = unlocked ? "rgba(0, 255, 157, 0.25)" : "rgba(148, 163, 184, 0.16)";
+          ctx.beginPath();
+          ctx.ellipse(px, py, 12, 21, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = "#ff3b5c";
+          ctx.restore();
+        }
+
+        for (const dr of st.drones) {
+          if (!dr.alive) continue;
+          ctx.fillStyle = "#ff3b5c";
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(dr.x, dr.y + 4, 28, 16, 6);
+          } else {
+            ctx.rect(dr.x, dr.y + 4, 28, 16);
+          }
+          ctx.fill();
+          ctx.fillStyle = "#ffd13b";
+          ctx.fillRect(dr.x + (dr.dir > 0 ? 17 : 5), dr.y + 9, 6, 5);
+        }
+
+        const p = state.player;
+        for (const t of p.trail) {
+          ctx.fillStyle = `rgba(0, 240, 255, ${t.alpha * 0.35})`;
+          ctx.fillRect(t.x - 10, t.y - 12, 20, 24);
+        }
+
+        if (!(p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0)) {
+          ctx.save();
+          const cx = p.x + p.w / 2;
+          const cy = p.y + p.h;
+          ctx.translate(cx, cy);
+          ctx.scale(p.facing * p.squashX, p.squashY * state.gravitySign);
+
+          ctx.fillStyle = "#ff2a85";
+          ctx.fillRect(-16, -25, 10, 5);
+
+          ctx.fillStyle = "#00f0ff";
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(-12, -34, 24, 32, 6);
+          } else {
+            ctx.rect(-12, -34, 24, 32);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = "#07101d";
+          ctx.fillRect(1, -28, 10, 7);
+          ctx.fillStyle = "#ffd13b";
+          ctx.fillRect(4, -26, 5, 3);
+          ctx.restore();
+        }
+
+        if (st.twist === "stealth_wait" && !state.metaUnlocked && state.stillTimer > 0.05) {
+          const prog = Math.min(1, state.stillTimer / 3.0);
+          ctx.save();
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(p.x + p.w / 2, p.y - 18, 9, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#00ff9d";
+          ctx.beginPath();
+          ctx.arc(p.x + p.w / 2, p.y - 18, 9, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(state.player.x, state.player.y, state.player.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 240, 255, 0.28)";
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#00f0ff";
-        ctx.stroke();
-
-        ctx.fillStyle = "#eef6ff";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("YOU", state.player.x, state.player.y);
-        ctx.restore();
+        for (const pt of state.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
       }
 
+      let lastTime = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
-        state.lastTime = now;
-        update(dt);
-        draw();
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        stepPhysics(dt);
+        render();
         requestAnimationFrame(loop);
       }
 
-      function bindPad(btn, keyName) {
-        const setPressed = (val) => {
-          input[keyName] = val;
-          btn.classList.toggle("pressed", val);
-        };
-        btn.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          setPressed(true);
-        });
-        btn.addEventListener("pointerup", () => setPressed(false));
-        btn.addEventListener("pointerleave", () => setPressed(false));
-        btn.addEventListener("pointercancel", () => setPressed(false));
+      // Logika modal BOCORAN (terbuka setelah >= 3x gagal di stage terkait)
+      function renderHintModal(stageNum) {
+        state.hintStageNum = Math.max(1, Math.min(TOTAL_STAGES, stageNum));
+        const bp = getStageBlueprint(state.hintStageNum);
+        const fails = getStageFails(state.hintStageNum);
+        const unlocked = fails >= FAILS_TO_UNLOCK_HINT;
+
+        hintStageSubtitle.textContent = `Stage ${state.hintStageNum} — ${bp.name}`;
+        hintStageBadge.textContent = `STAGE ${state.hintStageNum} / ${TOTAL_STAGES}`;
+
+        if (unlocked) {
+          hintBox.classList.remove("is-locked");
+          hintTwistType.textContent = bp.twistType || "TRIK META-PUZZLE";
+          hintSolutionText.textContent = bp.solution;
+        } else {
+          const left = FAILS_TO_UNLOCK_HINT - fails;
+          hintBox.classList.add("is-locked");
+          hintTwistType.textContent = `🔒 TERKUNCI (${fails}/${FAILS_TO_UNLOCK_HINT})`;
+          hintSolutionText.textContent = `Jangan menyerah dulu! Habiskan nyawa ${left}x lagi di Stage ${state.hintStageNum} untuk membuka bocoran triknya.`;
+        }
       }
 
-      bindPad(document.getElementById("btn-left"), "left");
-      bindPad(document.getElementById("btn-right"), "right");
-      bindPad(document.getElementById("btn-up"), "up");
-      bindPad(document.getElementById("btn-down"), "down");
+      btnBocoran.addEventListener("click", () => {
+        const fails = getStageFails(state.stageNum);
+        if (fails < FAILS_TO_UNLOCK_HINT) {
+          const left = FAILS_TO_UNLOCK_HINT - fails;
+          showToast(`Pusing dulu dong! Habiskan nyawa ${left}x lagi di Stage ${state.stageNum} untuk membuka bocoran (${fails}/${FAILS_TO_UNLOCK_HINT}).`);
+          return;
+        }
+        renderHintModal(state.stageNum);
+        hintOverlay.classList.remove("hidden");
+      });
 
+      document.getElementById("btnCloseHint").addEventListener("click", () => {
+        hintOverlay.classList.add("hidden");
+      });
+
+      document.getElementById("btnHintPrev").addEventListener("click", () => {
+        renderHintModal(state.hintStageNum - 1);
+      });
+
+      document.getElementById("btnHintNext").addEventListener("click", () => {
+        renderHintModal(state.hintStageNum + 1);
+      });
+
+      document.getElementById("btnJumpToHintStage").addEventListener("click", () => {
+        const target = state.hintStageNum;
+        hintOverlay.classList.add("hidden");
+        loadStage(target, false);
+      });
+
+      // Pemicu meta-puzzle lewat HUD, layar, atau sensor gerak HP
+      hudKeys.addEventListener("click", () => {
+        const st = state.currentStage;
+        if (state.mode === "playing" && st && st.twist === "click_keys_hud" && !state.metaUnlocked) {
+          unlockAllKeysAndBridges("Badge KUNCI diklik! Semua kunci terkumpul.");
+        }
+      });
+
+      missionStrip.addEventListener("click", () => {
+        const st = state.currentStage;
+        if (state.mode === "playing" && st && st.twist === "click_mission" && !state.metaUnlocked) {
+          unlockAllKeysAndBridges("Teks MISI diretas! Kunci & jembatan aktif.");
+        }
+      });
+
+      canvas.addEventListener("pointerdown", () => {
+        const st = state.currentStage;
+        if (state.mode === "playing" && st && st.twist === "device_motion" && !state.metaUnlocked) {
+          state.canvasTapCount += 1;
+          spawnParticles(state.player.x + state.player.w / 2, state.player.y + 10, "#00f0ff", 6);
+          if (state.canvasTapCount >= 5) {
+            unlockAllKeysAndBridges("Ketukan/getaran terdeteksi! Kunci & Portal terbuka.");
+          } else {
+            missionText.innerHTML = `<strong>STAGE ${state.stageNum} — ${st.name}:</strong> Resonansi ${state.canvasTapCount}/5 (goyang HP atau ketuk layar)...`;
+          }
+        }
+      });
+
+      window.addEventListener("devicemotion", (e) => {
+        const st = state.currentStage;
+        if (state.mode !== "playing" || !st || st.twist !== "device_motion" || state.metaUnlocked) return;
+        const acc = e.accelerationIncludingGravity || e.acceleration;
+        if (!acc) return;
+        const mag = Math.abs(acc.x || 0) + Math.abs(acc.y || 0);
+        if (mag > 26) {
+          unlockAllKeysAndBridges("Goyangan sensor HP terdeteksi! Kunci & Portal terbuka.");
+        }
+      });
+
+      // Binding tombol overlay & HUD
+      document.getElementById("btnCloseMission").addEventListener("click", () => {
+        missionOverlay.classList.add("hidden");
+        state.mode = "playing";
+      });
+
+      document.getElementById("btnContinueCp").addEventListener("click", () => {
+        respawnFromCheckpoint();
+      });
+
+      document.getElementById("btnRetryFromStageStart").addEventListener("click", () => {
+        loadStage(state.stageNum, false);
+      });
+
+      document.getElementById("btnNextStage").addEventListener("click", () => {
+        if (state.stageNum < TOTAL_STAGES) {
+          loadStage(state.stageNum + 1, false);
+        }
+      });
+
+      document.getElementById("btnPlayAgain100").addEventListener("click", () => {
+        loadStage(1, false);
+      });
+
+      document.getElementById("btnRestartStage").addEventListener("click", () => {
+        loadStage(state.stageNum, false);
+      });
+
+      document.getElementById("btnJumpStage").addEventListener("click", () => {
+        const target = parseInt(jumpStageInput.value, 10);
+        if (!Number.isNaN(target)) loadStage(target, false);
+      });
+
+      jumpStageInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const target = parseInt(jumpStageInput.value, 10);
+          if (!Number.isNaN(target)) loadStage(target, false);
+        }
+      });
+
+      document.getElementById("btnSound").addEventListener("click", (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? "🔊 SUARA" : "🔇 MUTE";
+      });
+
+      // Kontrol keyboard
       window.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = true;
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = true;
-        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = true;
-        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = true;
+        if (document.activeElement === jumpStageInput) return;
+        const code = e.code;
+        if (code === "ArrowLeft" || code === "KeyA") input.left = true;
+        else if (code === "ArrowRight" || code === "KeyD") input.right = true;
+        else if (code === "Space" || code === "ArrowUp" || code === "KeyW") {
+          e.preventDefault();
+          if (!input.jumpPressed) {
+            input.jumpPressed = true;
+            triggerJump();
+          }
+        } else if (code === "KeyR") {
+          loadStage(state.stageNum, false);
+        } else if (code === "Enter" && state.mode === "mission") {
+          missionOverlay.classList.add("hidden");
+          state.mode = "playing";
+        }
       });
 
       window.addEventListener("keyup", (e) => {
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
-        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = false;
-        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = false;
+        const code = e.code;
+        if (code === "ArrowLeft" || code === "KeyA") input.left = false;
+        else if (code === "ArrowRight" || code === "KeyD") input.right = false;
+        else if (code === "Space" || code === "ArrowUp" || code === "KeyW") input.jumpPressed = false;
       });
 
-      btnBocoran.addEventListener("click", triggerBocoran);
-      btnRestart.addEventListener("click", () => buildStage(state.stage));
-      overlayStagePicker.addEventListener("click", () => {
-        state.stage = 1;
-        state.lives = 3;
-        buildStage(1);
-      });
+      // Kontrol sentuh layar
+      function bindMoveBtn(el, onDown, onUp) {
+        if (!el) return;
+        let activeTouchId = null;
 
-      buildStage(state.stage);
+        const press = (e) => {
+          e.preventDefault();
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            if (activeTouchId !== null) return;
+            activeTouchId = e.changedTouches[0].identifier;
+          }
+          el.classList.add("active");
+          onDown();
+        };
+
+        const release = (e) => {
+          e.preventDefault();
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            const matched = Array.from(e.changedTouches).some(t => t.identifier === activeTouchId);
+            if (!matched && activeTouchId !== null) return;
+            activeTouchId = null;
+          } else {
+            activeTouchId = null;
+          }
+          el.classList.remove("active");
+          if (onUp) onUp();
+        };
+
+        el.addEventListener("pointerdown", press, { passive: false });
+        el.addEventListener("pointerup", release, { passive: false });
+        el.addEventListener("pointercancel", release, { passive: false });
+        el.addEventListener("pointerleave", release, { passive: false });
+        el.addEventListener("touchstart", press, { passive: false });
+        el.addEventListener("touchend", release, { passive: false });
+        el.addEventListener("touchcancel", release, { passive: false });
+      }
+
+      function bindJumpBtn(el) {
+        if (!el) return;
+        let touchHandled = false;
+
+        const onTap = (e, fromTouch) => {
+          e.preventDefault();
+          if (fromTouch) {
+            touchHandled = true;
+            setTimeout(() => { touchHandled = false; }, 220);
+          } else if (touchHandled) {
+            return;
+          }
+          el.classList.add("active");
+          triggerJump();
+          setTimeout(() => el.classList.remove("active"), 110);
+        };
+
+        el.addEventListener("touchstart", (e) => onTap(e, true), { passive: false });
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch") onTap(e, false);
+        }, { passive: false });
+        el.addEventListener("click", (e) => {
+          if (e.detail === 0) onTap(e, false);
+        });
+      }
+
+      bindMoveBtn(document.getElementById("touchLeft"), () => { input.left = true; }, () => { input.left = false; });
+      bindMoveBtn(document.getElementById("touchRight"), () => { input.right = true; }, () => { input.right = false; });
+      bindJumpBtn(document.getElementById("touchJump"));
+
+      loadStage(1, false);
       requestAnimationFrame(loop);
     })();
   </script>
 </body>
 </html>
+```
